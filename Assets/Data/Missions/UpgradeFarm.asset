@@ -16,6 +16,8 @@ MonoBehaviour:
   targetBusinessType: 0
   needRarity: 1
   targetRarity: 0
+  needExperience: 1
+  experienceReward: 10
   id: upgrade_farm_primitive
   missionName: 'Upgrade farm '
   missionType: 3

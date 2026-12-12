@@ -48,20 +48,70 @@ public class MissionRuntime
         TargetValue = targetValue;
     }
 
-    public void ClaimReward()
+    public bool ClaimReward()
     {
         if (!CanClaim)
-            return;
+            return false;
 
-        CurrencySystem.Instance.AddCurrency(
-            Data.rewardCurrency,
-            Data.rewardAmount
-        );
+        BuildingData university = null;
+        WorkerData universityWorker = null;
+
+        if (Data.NeedExperience && Data.experienceReward > 0)
+        {
+            switch (Data.missionType)
+            {
+                case MissionType.UpgradeBuilding:
+                case MissionType.UpgradeWorker:
+
+                    university = EntityRegistry.Instance.GetBuilding(
+                        BusinessType.University
+                    );
+
+                    if (university == null)
+                        return false;
+
+                    if (Data.missionType == MissionType.UpgradeWorker)
+                    {
+                        universityWorker = university.Placeable != null
+                            ? university.Placeable.GetAssignedWorker()
+                            : null;
+
+                        if (universityWorker == null)
+                            return false;
+                    }
+
+                    break;
+            }
+        }
 
         Claimed = true;
+
+        if (Data.rewardAmount > 0)
+        {
+            CurrencySystem.Instance.AddCurrency(
+                Data.rewardCurrency,
+                Data.rewardAmount
+            );
+        }
+
+        if (Data.NeedExperience && Data.experienceReward > 0)
+        {
+            switch (Data.missionType)
+            {
+                case MissionType.UpgradeBuilding:
+                    university.AddExperience(Data.experienceReward);
+                    break;
+
+                case MissionType.UpgradeWorker:
+                    universityWorker.AddExperience(Data.experienceReward);
+                    break;
+            }
+        }
 
         EventManager.Instance.QueueEvent(
             new MissionClaimedEvent(this)
         );
+
+        return true;
     }
 }

@@ -70512,7 +70512,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1781255409
 RectTransform:
   m_ObjectHideFlags: 0
@@ -72804,6 +72804,7 @@ MonoBehaviour:
   upgradeCostConfig: {fileID: 11400000, guid: 5b077f49c33707e409e65c02197aa4d9, type: 2}
   economyConfig: {fileID: 11400000, guid: 27f9214265c312c409365978b9d66f34, type: 2}
   workerBaseEconomyConfig: {fileID: 11400000, guid: 3d7a7bc4721f99949be86797ba54edbb, type: 2}
+  experienceConfig: {fileID: 11400000, guid: 9c51fd36689b45e4aae6d5a6b0157390, type: 2}
   workerIconDatabase: {fileID: 11400000, guid: e5940030e4dd5c94f8cd49f69d98be71, type: 2}
 --- !u!4 &1982822722
 Transform:

@@ -11,11 +11,14 @@ public class MissionItemUI : MonoBehaviour
     [SerializeField] private Button claimButton;
     [SerializeField] private TextMeshProUGUI claimRewardText; 
     [SerializeField] private RectTransform rewardIcon;
+    [SerializeField] private Image claimButtonImage;
 
     [SerializeField] private ProgressBarUI progressBar;
 
     private MissionRuntime mission;
     public MissionRuntime Mission => mission;
+
+    [SerializeField] private ColorDatabase colorDatabase;
 
 
     public void Initialize(MissionRuntime missionRuntime, Sprite missionIcon)
@@ -28,7 +31,7 @@ public class MissionItemUI : MonoBehaviour
         progressText.text = mission.ProgressText;
 
         progressBar.SetProgress(mission.ProgressPercentage, false);
-        progressBar.SetColor(ColorCategory.MissionProgressColor);
+        progressBar.SetColor(ColorCategory.ClaimRewardColor);
 
         claimButton.transform.localScale = Vector3.one;
 
@@ -48,6 +51,8 @@ public class MissionItemUI : MonoBehaviour
     {
         EventManager.Instance.AddListener<MissionProgressChangedEvent>(OnMissionProgressChanged);
         claimButton.onClick.AddListener(OnClaimButtonClicked);
+        EventManager.Instance.AddListener<BuildingPlacedEvent>(OnRequirementsChanged);
+        EventManager.Instance.AddListener<WorkerAssignedToBuildingEvent>(OnRequirementsChanged);
     }
 
     private void OnDisable()
@@ -59,13 +64,69 @@ public class MissionItemUI : MonoBehaviour
         claimButton.onClick.RemoveListener(OnClaimButtonClicked);
 
         EventManager.Instance.RemoveListener<MissionProgressChangedEvent>(OnMissionProgressChanged);
+
+        EventManager.Instance.RemoveListener<BuildingPlacedEvent>(OnRequirementsChanged);
+        EventManager.Instance.RemoveListener<WorkerAssignedToBuildingEvent>(OnRequirementsChanged);
+    }
+
+    private void OnRequirementsChanged(BuildingPlacedEvent info)
+    {
+        RefreshClaimButtonColor();
+    }
+
+    private void OnRequirementsChanged(WorkerAssignedToBuildingEvent info)
+    {
+        RefreshClaimButtonColor();
+    }
+
+    private void RefreshClaimButtonColor()
+    {
+        if (mission == null || !mission.CanClaim)
+            return;
+
+        ColorCategory colorCategory = CanReceiveReward()
+            ? ColorCategory.ClaimRewardColor
+            : ColorCategory.NeedActionForGettingRewardColor;
+
+        claimButtonImage.color = colorDatabase.GetColor(colorCategory);
+    }
+
+    private bool CanReceiveReward()
+    {
+        if (!mission.Data.NeedExperience ||
+            mission.Data.experienceReward <= 0 ||
+            (mission.Data.missionType != MissionType.UpgradeBuilding &&
+             mission.Data.missionType != MissionType.UpgradeWorker))
+            return true;
+
+        BuildingData university = EntityRegistry.Instance.GetBuilding(
+            BusinessType.University
+        );
+
+        if (university == null)
+            return false;
+
+        if (mission.Data.missionType == MissionType.UpgradeWorker)
+        {
+            return university.Placeable != null &&
+                   university.Placeable.HasWorker();
+        }
+
+        return true;
     }
 
     private void OnClaimButtonClicked()
     {
-        mission.ClaimReward();
+        if (!mission.ClaimReward())
+            return;
 
-        EventManager.Instance.QueueEvent(new MissionRewardClaimedEvent(CurrencyType.Coins, mission.Data.rewardAmount, rewardIcon.position));
+        EventManager.Instance.QueueEvent(
+            new MissionRewardClaimedEvent(
+                mission.Data.rewardCurrency,
+                mission.Data.rewardAmount,
+                rewardIcon.position
+            )
+        );
 
         claimButton.transform.DOKill();
         claimButton.gameObject.SetActive(false);
@@ -81,9 +142,21 @@ public class MissionItemUI : MonoBehaviour
 
     private void ShowClaimButton()
     {
+        ColorCategory colorCategory = CanReceiveReward()
+            ? ColorCategory.ClaimRewardColor
+            : ColorCategory.NeedActionForGettingRewardColor;
+
+        claimButtonImage.color = colorDatabase.GetColor(colorCategory);
+
         claimButton.gameObject.SetActive(true);
 
-        claimButton.transform.DOScale(1.04f, 0.7f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine);
+        claimButton.transform.DOKill();
+        claimButton.transform.localScale = Vector3.one;
+
+        claimButton.transform
+            .DOScale(1.04f, 0.7f)
+            .SetLoops(-1, LoopType.Yoyo)
+            .SetEase(Ease.InOutSine);
     }
 
     private void UpdateProgressText(MissionRuntime missionRuntime)

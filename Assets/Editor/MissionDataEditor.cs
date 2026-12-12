@@ -74,5 +74,16 @@ public class MissionDataEditor : Editor
 
         EditorGUILayout.PropertyField(
             serializedObject.FindProperty("rewardAmount"));
+
+        SerializedProperty needExperience =
+            serializedObject.FindProperty("needExperience");
+
+        EditorGUILayout.PropertyField(needExperience);
+
+        using (new EditorGUI.DisabledScope(!needExperience.boolValue))
+        {
+            EditorGUILayout.PropertyField(
+                serializedObject.FindProperty("experienceReward"));
+        }
     }
 }

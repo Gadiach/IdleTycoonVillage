@@ -9,6 +9,13 @@ public class MissionData : ScriptableObject
     [SerializeField] private bool needRarity;
     [SerializeField] private Rarities targetRarity;
 
+    [Header("Experience Reward")]
+    [SerializeField] private bool needExperience;
+    [Min(0)] public int experienceReward;
+
+    public bool NeedExperience => needExperience;
+
+
     public bool NeedBusinessType => needBusinessType;
     public bool NeedRarity => needRarity;
 

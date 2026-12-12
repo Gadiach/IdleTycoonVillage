@@ -25,6 +25,10 @@ public class BuildingData : MonoBehaviour
     [SerializeField] private UpgradeCostConfig upgradeCostConfig;
 
     [SerializeField] private bool startProductionOnPlace = true;
+    [SerializeField] private ProgressionType progressionType = ProgressionType.Standard;
+    [SerializeField] private ExperienceConfig experienceConfig;
+
+    public ProgressionType ProgressionType => progressionType;
 
     #endregion
 
@@ -36,6 +40,7 @@ public class BuildingData : MonoBehaviour
     public Rarities CurrentRarity { get; private set; } = Rarities.Primitive;
     public Tiers CurrentTier { get; private set; } = Tiers.Tier1;
     public BuildingPlaceable Placeable { get; private set; }
+    public int CurrentXP { get; private set; }
 
     #endregion
 
@@ -43,6 +48,24 @@ public class BuildingData : MonoBehaviour
 
     public bool IsMaxProgression => CurrentRarity == Rarities.Futuristic && CurrentTier == Tiers.Tier5;
     public bool IsMaxLevel => CurrentLevel >= CurrentProgressionMaxLevel;
+
+    public bool IsMaxRarity => CurrentRarity == Rarities.Futuristic;
+
+    public int RequiredXP =>
+        progressionType == ProgressionType.Experience && !IsMaxRarity
+            ? experienceConfig.GetRequiredXP(CurrentRarity, false)
+            : 0;
+
+    public bool CanUpgradeRarityWithXP =>
+        progressionType == ProgressionType.Experience &&
+        !IsMaxRarity &&
+        RequiredXP > 0 &&
+        CurrentXP >= RequiredXP;
+
+    public float ExperienceProgress =>
+        RequiredXP > 0
+            ? Mathf.Clamp01((float)CurrentXP / RequiredXP)
+            : 0f;
 
     public CurrencyType TierOrRarityUpgradeCurrency
     {
@@ -72,8 +95,15 @@ public class BuildingData : MonoBehaviour
         return baseIncomePerCycle * level;
     }
 
-    public bool CanUpgradeTierOrRarity => !IsMaxProgression && HasEnoughCurrencyForTierOrRarityUpgrade;
-    public bool CanUpgradeLevel => !IsMaxLevel && HasEnoughCurrencyForLevelUpgrade;
+    public bool CanUpgradeTierOrRarity =>
+    progressionType == ProgressionType.Standard &&
+    !IsMaxProgression &&
+    HasEnoughCurrencyForTierOrRarityUpgrade;
+
+    public bool CanUpgradeLevel =>
+     progressionType == ProgressionType.Standard &&
+     !IsMaxLevel &&
+     HasEnoughCurrencyForLevelUpgrade;
 
     public int CurrentProgressionMaxIncome
     {
@@ -184,6 +214,32 @@ public class BuildingData : MonoBehaviour
 
         CurrentTier = Tiers.Tier1;
         CurrentRarity = NextRarity;
+    }
+
+    public void AddExperience(int amount)
+    {
+        if (progressionType != ProgressionType.Experience ||
+            amount <= 0 ||
+            IsMaxRarity)
+            return;
+
+        CurrentXP += amount;
+    }
+
+    public bool TryUpgradeRarityWithXP()
+    {
+        if (!CanUpgradeRarityWithXP)
+            return false;
+
+        CurrentXP -= RequiredXP;
+
+        CurrentRarity = NextRarity;
+
+        EventManager.Instance.QueueEvent(
+            new BuildingTierOrRarityChangedEvent(this)
+        );
+
+        return true;
     }
 
     public int CurrentProgressionMaxLevel

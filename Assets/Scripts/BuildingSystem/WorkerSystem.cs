@@ -9,6 +9,7 @@ public class WorkerSystem : MonoBehaviour
     [SerializeField] private UpgradeCostConfig upgradeCostConfig;
     [SerializeField] private EconomyProgressionConfig economyConfig;
     [SerializeField] private WorkerBaseEconomyConfig workerBaseEconomyConfig;
+    [SerializeField] private ExperienceConfig experienceConfig;
 
     [Header("Databases")]
     [SerializeField] private WorkerIconDatabase workerIconDatabase;
@@ -20,12 +21,18 @@ public class WorkerSystem : MonoBehaviour
 
     public WorkerData CreateWorker(BusinessType type, bool register)
     {
+        ProgressionType progressionType = type == BusinessType.University
+            ? ProgressionType.Experience
+            : ProgressionType.Standard;
+
         WorkerData worker = new WorkerData(
             type,
             progressionConfig,
             upgradeCostConfig,
             economyConfig,
-            workerBaseEconomyConfig
+            workerBaseEconomyConfig,
+            experienceConfig,
+            progressionType
         );
 
         if (register)

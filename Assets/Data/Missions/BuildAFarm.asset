@@ -16,6 +16,8 @@ MonoBehaviour:
   targetBusinessType: 0
   needRarity: 1
   targetRarity: 0
+  needExperience: 0
+  experienceReward: 0
   id: build_farm
   missionName: Build a farm
   missionType: 2

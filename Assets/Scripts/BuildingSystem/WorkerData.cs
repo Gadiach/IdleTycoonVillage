@@ -28,10 +28,14 @@ public class WorkerData
     [SerializeField] private UpgradeCostConfig upgradeCostConfig;
     [SerializeField] private EconomyProgressionConfig economyConfig;
     private WorkerBaseEconomyConfig workerBaseEconomyConfig;
+    private ExperienceConfig experienceConfig;
 
     #endregion
 
     #region Runtime State
+    public int CurrentXP { get; private set; }
+
+    public ProgressionType ProgressionType { get; private set; }
     public int CurrentLevel { get; private set; } = 1;
 
     public Rarities CurrentRarity { get; private set; } = Rarities.Primitive;
@@ -45,6 +49,23 @@ public class WorkerData
     #endregion
 
     #region Calculated Properties
+    public bool IsMaxRarity => CurrentRarity == Rarities.Futuristic;
+
+    public int RequiredXP =>
+        ProgressionType == ProgressionType.Experience && !IsMaxRarity
+            ? experienceConfig.GetRequiredXP(CurrentRarity, true)
+            : 0;
+
+    public bool CanUpgradeRarityWithXP =>
+        ProgressionType == ProgressionType.Experience &&
+        !IsMaxRarity &&
+        RequiredXP > 0 &&
+        CurrentXP >= RequiredXP;
+
+    public float ExperienceProgress =>
+        RequiredXP > 0
+            ? Mathf.Clamp01((float)CurrentXP / RequiredXP)
+            : 0f;
 
     public float LastCycleDurationDecrease { get; private set; }
 
@@ -122,20 +143,28 @@ public class WorkerData
 
     public bool HasEnoughCurrencyForLevelUpgrade => CurrencySystem.Instance.HasEnoughCurrency(LevelUpgradeCurrency,PriceToUpgradeLevel);
 
-    public bool CanUpgradeTierOrRarity => !IsMaxProgression && HasEnoughCurrencyForTierOrRarityUpgrade;
+    public bool CanUpgradeTierOrRarity =>
+     ProgressionType == ProgressionType.Standard &&
+     !IsMaxProgression &&
+     HasEnoughCurrencyForTierOrRarityUpgrade;
 
-    public bool CanUpgradeLevel => !IsMaxLevel && HasEnoughCurrencyForLevelUpgrade;
+    public bool CanUpgradeLevel =>
+    ProgressionType == ProgressionType.Standard &&
+    !IsMaxLevel &&
+    HasEnoughCurrencyForLevelUpgrade;
 
     public float CycleDuration => Mathf.Round(CalculateCycleDuration(CurrentLevel, CurrentRarity, CurrentTier) * 100f) / 100f;
 
     #endregion
 
     public WorkerData(
-      BusinessType businessType,
-      ProgressionConfig progressionConfig,
-      UpgradeCostConfig upgradeCostConfig,
-      EconomyProgressionConfig economyConfig,
-      WorkerBaseEconomyConfig workerBaseEconomyConfig)
+    BusinessType businessType,
+    ProgressionConfig progressionConfig,
+    UpgradeCostConfig upgradeCostConfig,
+    EconomyProgressionConfig economyConfig,
+    WorkerBaseEconomyConfig workerBaseEconomyConfig,
+    ExperienceConfig experienceConfig,
+    ProgressionType progressionType = ProgressionType.Standard)
     {
         BusinessType = businessType;
 
@@ -143,6 +172,9 @@ public class WorkerData
         this.upgradeCostConfig = upgradeCostConfig;
         this.economyConfig = economyConfig;
         this.workerBaseEconomyConfig = workerBaseEconomyConfig;
+        this.experienceConfig = experienceConfig;
+
+        ProgressionType = progressionType;
     }
 
     public void UpgradeWorkerLvl()
@@ -194,6 +226,32 @@ public class WorkerData
 
         CurrentTier = Tiers.Tier1;
         CurrentRarity = NextRarity;
+    }
+
+    public void AddExperience(int amount)
+    {
+        if (ProgressionType != ProgressionType.Experience ||
+            amount <= 0 ||
+            IsMaxRarity)
+            return;
+
+        CurrentXP += amount;
+    }
+
+    public bool TryUpgradeRarityWithXP()
+    {
+        if (!CanUpgradeRarityWithXP)
+            return false;
+
+        CurrentXP -= RequiredXP;
+
+        CurrentRarity = NextRarity;
+
+        EventManager.Instance.QueueEvent(
+            new WorkerTierOrRarityChangedEvent(this)
+        );
+
+        return true;
     }
 
     public CurrencyType TierOrRarityUpgradeCurrency
