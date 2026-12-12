@@ -169,7 +169,7 @@ public class WorkerData
 
         float levelMultiplier = 1f - ((level - 1) * ProductionTimeReductionPerLevel);
 
-        return BaseProductionDuration * rarityMultiplier * tierMultiplier * levelMultiplier;
+        return Mathf.Max(0f, BaseProductionDuration * rarityMultiplier * tierMultiplier * levelMultiplier);
     }
 
     public void UpgradeTierOrRarity()
