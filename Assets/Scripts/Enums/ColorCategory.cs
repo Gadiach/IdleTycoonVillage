@@ -8,5 +8,6 @@ public enum ColorCategory
     MissionProgressColor,
     ImprovementColor,
     InactiveUpgradeColor,
-    ActiveUpgradeColor
+    ActiveUpgradeColor,
+    SilverColor
 }

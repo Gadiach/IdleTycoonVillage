@@ -1,12 +1,20 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ResourceHUDUI : MonoBehaviour
 {
     [Header("Notification Elements")]
     [SerializeField] private GameObject addCoinButtonNotificationCircleImg;
     [SerializeField] private GameObject adsButton;
+
+    [Header("Blueprint Icons")]
+    [SerializeField] private CurrencyIconDatabase currencyIconDatabase;
+    [SerializeField] private ColorDatabase colorDatabase;
+
+    [SerializeField] private Image buildingBlueprintIcon;
+    [SerializeField] private Image workerBlueprintIcon;
 
     [System.Serializable]
     public class CurrencyTextBinding
@@ -59,6 +67,7 @@ public class ResourceHUDUI : MonoBehaviour
     private void Awake()
     {
         InitializeCurrencyTextBindings();
+        InitializeBlueprintIcons();
     }
 
     private void Start()
@@ -77,6 +86,24 @@ public class ResourceHUDUI : MonoBehaviour
 
             currencyTexts[binding.CurrencyType] = binding.Text;
         }
+    }
+
+    private void InitializeBlueprintIcons()
+    {
+        buildingBlueprintIcon.sprite = currencyIconDatabase.GetIcon(
+            CurrencyCategory.BuildingBlueprints
+        );
+
+        workerBlueprintIcon.sprite = currencyIconDatabase.GetIcon(
+            CurrencyCategory.WorkerBlueprints
+        );
+
+        Color silverColor = colorDatabase.GetColor(
+            ColorCategory.SilverColor
+        );
+
+        buildingBlueprintIcon.color = silverColor;
+        workerBlueprintIcon.color = silverColor;
     }
 
     private void UpdateAllCurrencies()
