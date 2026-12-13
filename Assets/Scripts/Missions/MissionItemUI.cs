@@ -44,7 +44,7 @@ public class MissionItemUI : MonoBehaviour
             claimButton.gameObject.SetActive(false);
         }
 
-        claimRewardText.text = mission.Data.rewardAmount.ToString();
+        claimRewardText.text = mission.IsExperienceReward ? mission.Data.experienceReward.ToString() : mission.Data.rewardAmount.ToString();
     }
 
     private void OnEnable()
@@ -93,15 +93,15 @@ public class MissionItemUI : MonoBehaviour
 
     private bool CanReceiveReward()
     {
-        if (!mission.Data.NeedExperience ||
-            mission.Data.experienceReward <= 0 ||
-            (mission.Data.missionType != MissionType.UpgradeBuilding &&
-             mission.Data.missionType != MissionType.UpgradeWorker))
+        if (!mission.IsExperienceReward)
             return true;
 
-        BuildingData university = EntityRegistry.Instance.GetBuilding(
-            BusinessType.University
-        );
+        if (mission.Data.missionType != MissionType.UpgradeBuilding &&
+            mission.Data.missionType != MissionType.UpgradeWorker)
+            return true;
+
+        BuildingData university =
+            EntityRegistry.Instance.GetBuilding(BusinessType.University);
 
         if (university == null)
             return false;
@@ -120,11 +120,24 @@ public class MissionItemUI : MonoBehaviour
         if (!mission.TryClaimReward())
             return;
 
-        EventManager.Instance.QueueEvent(new MissionRewardClaimedEvent(mission.Data.rewardCurrency,mission.Data.rewardAmount,rewardIcon.position));
-
         if (mission.IsExperienceReward)
         {
-            EventManager.Instance.QueueEvent(new ExperienceRewardClaimedEvent(mission.Data.missionType,rewardIcon.position));
+            EventManager.Instance.QueueEvent(
+                new ExperienceRewardClaimedEvent(
+                    mission.Data.missionType,
+                    rewardIcon.position
+                )
+            );
+        }
+        else
+        {
+            EventManager.Instance.QueueEvent(
+                new MissionRewardClaimedEvent(
+                    mission.Data.rewardCurrency,
+                    mission.Data.rewardAmount,
+                    rewardIcon.position
+                )
+            );
         }
 
         claimButton.transform.DOKill();

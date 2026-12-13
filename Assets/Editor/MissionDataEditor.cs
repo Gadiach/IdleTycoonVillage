@@ -69,21 +69,28 @@ public class MissionDataEditor : Editor
     {
         EditorGUILayout.LabelField("Reward", EditorStyles.boldLabel);
 
-        EditorGUILayout.PropertyField(
-            serializedObject.FindProperty("rewardCurrency"));
+        SerializedProperty rewardType =
+            serializedObject.FindProperty("rewardType");
 
-        EditorGUILayout.PropertyField(
-            serializedObject.FindProperty("rewardAmount"));
+        EditorGUILayout.PropertyField(rewardType);
 
-        SerializedProperty needExperience =
-            serializedObject.FindProperty("needExperience");
+        RewardType selectedRewardType =
+            (RewardType)rewardType.enumValueIndex;
 
-        EditorGUILayout.PropertyField(needExperience);
-
-        using (new EditorGUI.DisabledScope(!needExperience.boolValue))
+        switch (selectedRewardType)
         {
-            EditorGUILayout.PropertyField(
-                serializedObject.FindProperty("experienceReward"));
+            case RewardType.Currency:
+                EditorGUILayout.PropertyField(
+                    serializedObject.FindProperty("rewardCurrency"));
+
+                EditorGUILayout.PropertyField(
+                    serializedObject.FindProperty("rewardAmount"));
+                break;
+
+            case RewardType.Experience:
+                EditorGUILayout.PropertyField(
+                    serializedObject.FindProperty("experienceReward"));
+                break;
         }
     }
 }

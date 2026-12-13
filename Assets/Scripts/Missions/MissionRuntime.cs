@@ -14,7 +14,7 @@ public class MissionRuntime
     public bool CanClaim => Completed && !Claimed;
 
     public int RemainingProgress => TargetValue - Progress;
-    public bool IsExperienceReward => Data.NeedExperience && Data.experienceReward > 0;
+    public bool IsExperienceReward => Data.rewardType == RewardType.Experience;
 
     public float ProgressPercentage =>
         TargetValue > 0
@@ -149,10 +149,15 @@ public class MissionRuntime
         if (!CanClaim)
             return false;
 
-        if (!TryGiveExperienceReward())
-            return false;
-
-        GiveCurrencyReward();
+        if (IsExperienceReward)
+        {
+            if (!TryGiveExperienceReward())
+                return false;
+        }
+        else
+        {
+            GiveCurrencyReward();
+        }
 
         Claimed = true;
 

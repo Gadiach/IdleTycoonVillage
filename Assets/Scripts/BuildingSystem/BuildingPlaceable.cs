@@ -21,9 +21,19 @@ public class BuildingPlaceable : MonoBehaviour, IPlaceable
 
     private WorkerIconAnimation workerIconAnimation;
 
+    [Header("Experience VFX Targets")]
+    [SerializeField] private Transform buildingExperienceTarget;
     [SerializeField] private Transform workerExperienceTarget;
 
+    [Header("Experience VFX Bump")]
+    [SerializeField] private Transform buildingExperienceBump;
+    [SerializeField] private Transform workerExperienceBump;
+
+    public Transform BuildingExperienceTarget => buildingExperienceTarget;
     public Transform WorkerExperienceTarget => workerExperienceTarget;
+
+    public Transform BuildingExperienceBump => buildingExperienceBump;
+    public Transform WorkerExperienceBump => workerExperienceBump;
     public BusinessType AcceptedBusinessType => buildingData.BusinessType;
 
     public bool UseGridSnapping => true;
@@ -40,7 +50,9 @@ public class BuildingPlaceable : MonoBehaviour, IPlaceable
     private int objectPrice;
     private CurrencyType currencyType;
 
-    private SpriteRenderer spriteRenderer;
+    [SerializeField]  private SpriteRenderer spriteRenderer;
+
+    public SpriteRenderer SpriteRenderer => spriteRenderer;
     private Color validColor = Color.white;
     private Color invalidColor = Color.red;
 
@@ -48,7 +60,6 @@ public class BuildingPlaceable : MonoBehaviour, IPlaceable
 
     private void Start()
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
         buildingData = GetComponent<BuildingData>();
         buildingData.SetPlaceable(this);
         assignedWorkerImage = assignedWorkerObject.GetComponent<Image>();

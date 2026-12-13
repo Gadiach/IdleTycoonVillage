@@ -1,9 +1,12 @@
 using DG.Tweening;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class ExperienceVFXSystem : MonoBehaviour
 {
+    private readonly Dictionary<Transform, Vector3> targetOriginalScales = new();
+
     [Header("References")]
     [SerializeField] private RectTransform flyingExperiencePrefabsContainer;
     [SerializeField] private GameObject flyingExperienceIconPrefab;
@@ -41,11 +44,35 @@ public class ExperienceVFXSystem : MonoBehaviour
         );
     }
 
+    private void PulseTarget(Transform target)
+    {
+        if (target == null)
+            return;
+
+        if (!targetOriginalScales.TryGetValue(target, out Vector3 originalScale))
+        {
+            originalScale = target.localScale;
+            targetOriginalScales[target] = originalScale;
+        }
+
+        target.DOKill();
+        target.localScale = originalScale;
+
+        target
+            .DOPunchScale(originalScale * 0.02f, 0.2f, 4, 0.5f)
+            .OnComplete(() =>
+            {
+                if (target != null)
+                    target.localScale = originalScale;
+            });
+    }
+
     private void PlayExperienceVFX(
         MissionType missionType,
         Vector3 sourcePosition)
     {
         Transform target = GetExperienceTarget(missionType);
+        Transform bumpTarget = GetExperienceBump(missionType);
 
         if (target == null || experienceIcon == null || worldCamera == null)
             return;
@@ -53,10 +80,11 @@ public class ExperienceVFXSystem : MonoBehaviour
         for (int i = 0; i < flyingIconCount; i++)
         {
             SpawnExperienceIcon(
-                sourcePosition,
-                target,
-                i
-            );
+    sourcePosition,
+    target,
+    bumpTarget,
+    i
+);
         }
     }
 
@@ -69,7 +97,7 @@ public class ExperienceVFXSystem : MonoBehaviour
             return null;
 
         if (missionType == MissionType.UpgradeBuilding)
-            return university.Placeable.transform;
+            return university.Placeable.BuildingExperienceTarget;
 
         if (missionType == MissionType.UpgradeWorker)
             return university.Placeable.WorkerExperienceTarget;
@@ -77,10 +105,28 @@ public class ExperienceVFXSystem : MonoBehaviour
         return null;
     }
 
+    private Transform GetExperienceBump(MissionType missionType)
+    {
+        BuildingData university =
+            EntityRegistry.Instance.GetBuilding(BusinessType.University);
+
+        if (university == null || university.Placeable == null)
+            return null;
+
+        if (missionType == MissionType.UpgradeBuilding)
+            return university.Placeable.BuildingExperienceBump;
+
+        if (missionType == MissionType.UpgradeWorker)
+            return university.Placeable.WorkerExperienceBump;
+
+        return null;
+    }
+
     private void SpawnExperienceIcon(
-        Vector3 startPosition,
-        Transform target,
-        int index)
+    Vector3 startPosition,
+    Transform target,
+    Transform bumpTarget,
+    int index)
     {
         GameObject experienceObject = Instantiate(
             flyingExperienceIconPrefab,
@@ -138,6 +184,7 @@ public class ExperienceVFXSystem : MonoBehaviour
 
         sequence.OnComplete(() =>
         {
+            PulseTarget(bumpTarget);
             Destroy(experienceObject);
         });
     }

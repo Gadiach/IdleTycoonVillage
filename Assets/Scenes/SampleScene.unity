@@ -62416,7 +62416,7 @@ MonoBehaviour:
   flyingExperiencePrefabsContainer: {fileID: 655796525}
   flyingExperienceIconPrefab: {fileID: 1902214977068328043, guid: eb98f31bd6686f644b8c8ae53ccae216, type: 3}
   experienceIcon: {fileID: 21300000, guid: 1e7c8964b09e4b34686ccfd80c992f3c, type: 3}
-  worldCamera: {fileID: 0}
+  worldCamera: {fileID: 519420031}
   flyingIconCount: 8
   scatterDuration: 0.15
   flyDuration: 0.6

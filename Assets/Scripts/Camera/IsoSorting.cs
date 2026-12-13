@@ -2,15 +2,21 @@ using UnityEngine;
 
 public class IsoSorting : MonoBehaviour
 {
+    private BuildingPlaceable buildingPlaceable;
     private SpriteRenderer spriteRenderer;
 
-    void Start()
+    private void Start()
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        buildingPlaceable = GetComponent<BuildingPlaceable>();
+        spriteRenderer = buildingPlaceable.SpriteRenderer;
     }
 
-    void Update()
+    private void Update()
     {
-        spriteRenderer.sortingOrder = Mathf.RoundToInt(transform.position.y * -10);
+        if (spriteRenderer == null)
+            return;
+
+        spriteRenderer.sortingOrder =
+            Mathf.RoundToInt(transform.position.y * -10);
     }
 }
