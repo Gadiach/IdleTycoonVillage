@@ -117,16 +117,15 @@ public class MissionItemUI : MonoBehaviour
 
     private void OnClaimButtonClicked()
     {
-        if (!mission.ClaimReward())
+        if (!mission.TryClaimReward())
             return;
 
-        EventManager.Instance.QueueEvent(
-            new MissionRewardClaimedEvent(
-                mission.Data.rewardCurrency,
-                mission.Data.rewardAmount,
-                rewardIcon.position
-            )
-        );
+        EventManager.Instance.QueueEvent(new MissionRewardClaimedEvent(mission.Data.rewardCurrency,mission.Data.rewardAmount,rewardIcon.position));
+
+        if (mission.IsExperienceReward)
+        {
+            EventManager.Instance.QueueEvent(new ExperienceRewardClaimedEvent(mission.Data.missionType,rewardIcon.position));
+        }
 
         claimButton.transform.DOKill();
         claimButton.gameObject.SetActive(false);

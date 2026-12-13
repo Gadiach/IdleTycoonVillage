@@ -55,6 +55,20 @@ public class MissionProgressChangedEvent : GameEvent
     }
 }
 
+public class ExperienceRewardClaimedEvent : GameEvent
+{
+    public MissionType MissionType { get; }
+    public Vector3 SourcePosition { get; }
+
+    public ExperienceRewardClaimedEvent(
+        MissionType missionType,
+        Vector3 sourcePosition)
+    {
+        MissionType = missionType;
+        SourcePosition = sourcePosition;
+    }
+}
+
 public class MissionClaimedEvent : GameEvent
 {
     public MissionRuntime Mission { get; }

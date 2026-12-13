@@ -832,6 +832,7 @@ MonoBehaviour:
   timerUI: {fileID: 5449429290865376071}
   rewardIconImage: {fileID: 0}
   rewardObject: {fileID: 1837367204515019154}
+  colorDatabase: {fileID: 0}
   currentBlueprint: {fileID: 0}
   currencyIconDatabase: {fileID: 11400000, guid: a4bca184a076dec4a902aaae77342fcd, type: 2}
 --- !u!114 &5449429290865376071
@@ -1561,6 +1562,7 @@ MonoBehaviour:
   productionController: {fileID: 3089235239481483196}
   addWorkerObject: {fileID: 8962277241871415033}
   assignedWorkerObject: {fileID: 5796074076012155531}
+  workerExperienceTarget: {fileID: 6357173986921383371}
   buildingRoundIconImage: {fileID: 7386149318221317416}
   autoWorkDurationHours: 8
 --- !u!114 &3354500464093890867
@@ -1782,6 +1784,8 @@ MonoBehaviour:
   economyConfig: {fileID: 11400000, guid: 27f9214265c312c409365978b9d66f34, type: 2}
   upgradeCostConfig: {fileID: 11400000, guid: 5b077f49c33707e409e65c02197aa4d9, type: 2}
   startProductionOnPlace: 1
+  progressionType: 0
+  experienceConfig: {fileID: 0}
 --- !u!114 &3938421713433595799
 MonoBehaviour:
   m_ObjectHideFlags: 0

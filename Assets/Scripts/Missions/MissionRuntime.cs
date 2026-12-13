@@ -14,6 +14,7 @@ public class MissionRuntime
     public bool CanClaim => Completed && !Claimed;
 
     public int RemainingProgress => TargetValue - Progress;
+    public bool IsExperienceReward => Data.NeedExperience && Data.experienceReward > 0;
 
     public float ProgressPercentage =>
         TargetValue > 0
@@ -48,65 +49,112 @@ public class MissionRuntime
         TargetValue = targetValue;
     }
 
-    public bool ClaimReward()
+    private bool HasUniversity()
+    {
+        return EntityRegistry.Instance.GetBuilding(BusinessType.University) != null;
+    }
+
+    private bool HasUniversityWorker()
+    {
+        return EntityRegistry.Instance.GetWorker(BusinessType.University) != null;
+    }
+
+    private void GiveExperienceReward()
+    {
+        if (Data.missionType == MissionType.UpgradeBuilding)
+        {
+            EntityRegistry.Instance
+                .GetBuilding(BusinessType.University)
+                .AddExperience(Data.experienceReward);
+        }
+        else if (Data.missionType == MissionType.UpgradeWorker)
+        {
+            EntityRegistry.Instance
+                .GetWorker(BusinessType.University)
+                .AddExperience(Data.experienceReward);
+        }
+    }
+
+    private void GiveCurrencyReward()
+    {
+        if (Data.rewardAmount <= 0)
+            return;
+
+        CurrencySystem.Instance.AddCurrency(
+            Data.rewardCurrency,
+            Data.rewardAmount
+        );
+    }
+
+    private void OpenAndHighlightUniversityItemInBuildShop()
+    {
+        BuildShopSystem.Instance.OpenBuildShop(BuildShopCategory.Buildings);
+
+        BuildShopItemUI targetItem =
+            BuildShopSystem.Instance.GetBuildingItem(BusinessType.University);
+
+        TutorialHighlightSystem.Instance.Highlight(
+            targetItem.IconAndArrow
+        );
+
+        BuildShopSystem.Instance.ScrollUp(1f);
+    }
+
+    private void OpenAndHighlightUniversityWorkerItemInBuildShop()
+    {
+        BuildShopSystem.Instance.OpenBuildShop(BuildShopCategory.Workers);
+
+        BuildShopItemUI targetItem = BuildShopSystem.Instance.GetWorkerItem(BusinessType.University);
+
+        TutorialHighlightSystem.Instance.Highlight(targetItem.IconAndArrow);
+    }
+
+
+    private bool TryGiveExperienceReward()
+    {
+        if (!IsExperienceReward)
+            return true;
+
+        if (Data.missionType == MissionType.UpgradeBuilding)
+        {
+            if (!HasUniversity())
+            {
+                OpenAndHighlightUniversityItemInBuildShop();
+                return false;
+            }
+        }
+
+        if (Data.missionType == MissionType.UpgradeWorker)
+        {
+            if (!HasUniversity())
+            {
+                OpenAndHighlightUniversityItemInBuildShop();
+                return false;
+            }
+
+            if (!HasUniversityWorker())
+            {
+                OpenAndHighlightUniversityWorkerItemInBuildShop();
+                return false;
+            }
+        }
+
+        GiveExperienceReward();
+
+        return true;
+    }
+
+    public bool TryClaimReward()
     {
         if (!CanClaim)
             return false;
 
-        BuildingData university = null;
-        WorkerData universityWorker = null;
+        if (!TryGiveExperienceReward())
+            return false;
 
-        if (Data.NeedExperience && Data.experienceReward > 0)
-        {
-            switch (Data.missionType)
-            {
-                case MissionType.UpgradeBuilding:
-                case MissionType.UpgradeWorker:
-
-                    university = EntityRegistry.Instance.GetBuilding(
-                        BusinessType.University
-                    );
-
-                    if (university == null)
-                        return false;
-
-                    if (Data.missionType == MissionType.UpgradeWorker)
-                    {
-                        universityWorker = university.Placeable != null
-                            ? university.Placeable.GetAssignedWorker()
-                            : null;
-
-                        if (universityWorker == null)
-                            return false;
-                    }
-
-                    break;
-            }
-        }
+        GiveCurrencyReward();
 
         Claimed = true;
-
-        if (Data.rewardAmount > 0)
-        {
-            CurrencySystem.Instance.AddCurrency(
-                Data.rewardCurrency,
-                Data.rewardAmount
-            );
-        }
-
-        if (Data.NeedExperience && Data.experienceReward > 0)
-        {
-            switch (Data.missionType)
-            {
-                case MissionType.UpgradeBuilding:
-                    university.AddExperience(Data.experienceReward);
-                    break;
-
-                case MissionType.UpgradeWorker:
-                    universityWorker.AddExperience(Data.experienceReward);
-                    break;
-            }
-        }
 
         EventManager.Instance.QueueEvent(
             new MissionClaimedEvent(this)

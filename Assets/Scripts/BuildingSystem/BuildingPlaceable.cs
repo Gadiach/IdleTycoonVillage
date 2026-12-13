@@ -20,6 +20,10 @@ public class BuildingPlaceable : MonoBehaviour, IPlaceable
     private Image assignedWorkerImage;
 
     private WorkerIconAnimation workerIconAnimation;
+
+    [SerializeField] private Transform workerExperienceTarget;
+
+    public Transform WorkerExperienceTarget => workerExperienceTarget;
     public BusinessType AcceptedBusinessType => buildingData.BusinessType;
 
     public bool UseGridSnapping => true;
