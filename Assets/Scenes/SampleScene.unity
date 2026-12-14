@@ -62421,6 +62421,7 @@ MonoBehaviour:
   scatterDuration: 0.15
   flyDuration: 0.6
   spawnInterval: 0.05
+  bumpCount: 4
 --- !u!1 &1665636305
 GameObject:
   m_ObjectHideFlags: 0

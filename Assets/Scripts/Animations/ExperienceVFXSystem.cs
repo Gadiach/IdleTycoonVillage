@@ -19,6 +19,8 @@ public class ExperienceVFXSystem : MonoBehaviour
     [SerializeField] private float flyDuration = 0.6f;
     [SerializeField] private float spawnInterval = 0.05f;
 
+    [SerializeField] private int bumpCount = 3;
+
     private void OnEnable()
     {
         EventManager.Instance.AddListener<ExperienceRewardClaimedEvent>(
@@ -59,7 +61,7 @@ public class ExperienceVFXSystem : MonoBehaviour
         target.localScale = originalScale;
 
         target
-            .DOPunchScale(originalScale * 0.02f, 0.2f, 4, 0.5f)
+            .DOPunchScale(originalScale * 0.035f, 0.2f, 4, 0.5f)
             .OnComplete(() =>
             {
                 if (target != null)
@@ -184,7 +186,20 @@ public class ExperienceVFXSystem : MonoBehaviour
 
         sequence.OnComplete(() =>
         {
-            PulseTarget(bumpTarget);
+            if (bumpTarget != null && bumpCount > 0)
+            {
+                int totalIcons = Mathf.Max(1, flyingIconCount);
+                int totalBumps = Mathf.Min(bumpCount, totalIcons);
+
+                int previousBumps = index * totalBumps / totalIcons;
+                int currentBumps = (index + 1) * totalBumps / totalIcons;
+
+                if (currentBumps > previousBumps)
+                {
+                    PulseTarget(bumpTarget);
+                }
+            }
+
             Destroy(experienceObject);
         });
     }
