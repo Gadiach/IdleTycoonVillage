@@ -23,4 +23,5 @@ MonoBehaviour:
   rewardType: 1
   rewardCurrency: 0
   rewardAmount: 40
+  experienceType: 1
   experienceReward: 10

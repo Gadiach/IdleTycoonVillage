@@ -89,6 +89,9 @@ public class MissionDataEditor : Editor
 
             case RewardType.Experience:
                 EditorGUILayout.PropertyField(
+                    serializedObject.FindProperty("experienceType"));
+
+                EditorGUILayout.PropertyField(
                     serializedObject.FindProperty("experienceReward"));
                 break;
         }

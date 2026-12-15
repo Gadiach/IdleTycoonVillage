@@ -62415,13 +62415,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   flyingExperiencePrefabsContainer: {fileID: 655796525}
   flyingExperienceIconPrefab: {fileID: 1902214977068328043, guid: eb98f31bd6686f644b8c8ae53ccae216, type: 3}
-  experienceIcon: {fileID: 21300000, guid: 1e7c8964b09e4b34686ccfd80c992f3c, type: 3}
   worldCamera: {fileID: 519420031}
+  colorDatabase: {fileID: 11400000, guid: 9609f98199755e44e863f7050b68617b, type: 2}
   flyingIconCount: 8
   scatterDuration: 0.15
   flyDuration: 0.6
   spawnInterval: 0.05
   bumpCount: 4
+  buildingBumpStrength: 0.035
+  buildingBumpDuration: 0.2
+  buildingBumpVibrato: 4
+  buildingBumpElasticity: 0.5
+  workerBumpStrength: 0.08
+  workerBumpDuration: 0.2
+  workerBumpVibrato: 4
+  workerBumpElasticity: 0.5
 --- !u!1 &1665636305
 GameObject:
   m_ObjectHideFlags: 0

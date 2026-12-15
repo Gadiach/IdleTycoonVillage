@@ -10,16 +10,27 @@ public class ExperienceVFXSystem : MonoBehaviour
     [Header("References")]
     [SerializeField] private RectTransform flyingExperiencePrefabsContainer;
     [SerializeField] private GameObject flyingExperienceIconPrefab;
-    [SerializeField] private Sprite experienceIcon;
     [SerializeField] private Camera worldCamera;
+    [SerializeField] private ColorDatabase colorDatabase;
 
     [Header("Animation")]
     [SerializeField] private int flyingIconCount = 8;
     [SerializeField] private float scatterDuration = 0.15f;
     [SerializeField] private float flyDuration = 0.6f;
     [SerializeField] private float spawnInterval = 0.05f;
+    [SerializeField] private int bumpCount = 4;
 
-    [SerializeField] private int bumpCount = 3;
+    [Header("Building Bump")]
+    [SerializeField] private float buildingBumpStrength = 0.035f;
+    [SerializeField] private float buildingBumpDuration = 0.2f;
+    [SerializeField] private int buildingBumpVibrato = 4;
+    [SerializeField] private float buildingBumpElasticity = 0.5f;
+
+    [Header("Worker Bump")]
+    [SerializeField] private float workerBumpStrength = 0.08f;
+    [SerializeField] private float workerBumpDuration = 0.2f;
+    [SerializeField] private int workerBumpVibrato = 4;
+    [SerializeField] private float workerBumpElasticity = 0.5f;
 
     private void OnEnable()
     {
@@ -41,12 +52,12 @@ public class ExperienceVFXSystem : MonoBehaviour
     private void OnExperienceRewardClaimed(ExperienceRewardClaimedEvent info)
     {
         PlayExperienceVFX(
-            info.MissionType,
+            info.ExperienceType,
             info.SourcePosition
         );
     }
 
-    private void PulseTarget(Transform target)
+    private void PulseTarget(Transform target, ExperienceType experienceType)
     {
         if (target == null)
             return;
@@ -57,11 +68,32 @@ public class ExperienceVFXSystem : MonoBehaviour
             targetOriginalScales[target] = originalScale;
         }
 
+        float strength = experienceType == ExperienceType.ForWorker
+            ? workerBumpStrength
+            : buildingBumpStrength;
+
+        float duration = experienceType == ExperienceType.ForWorker
+            ? workerBumpDuration
+            : buildingBumpDuration;
+
+        int vibrato = experienceType == ExperienceType.ForWorker
+            ? workerBumpVibrato
+            : buildingBumpVibrato;
+
+        float elasticity = experienceType == ExperienceType.ForWorker
+            ? workerBumpElasticity
+            : buildingBumpElasticity;
+
         target.DOKill();
         target.localScale = originalScale;
 
         target
-            .DOPunchScale(originalScale * 0.035f, 0.2f, 4, 0.5f)
+            .DOPunchScale(
+                originalScale * strength,
+                duration,
+                vibrato,
+                elasticity
+            )
             .OnComplete(() =>
             {
                 if (target != null)
@@ -70,14 +102,60 @@ public class ExperienceVFXSystem : MonoBehaviour
     }
 
     private void PlayExperienceVFX(
-        MissionType missionType,
+        ExperienceType experienceType,
         Vector3 sourcePosition)
     {
-        Transform target = GetExperienceTarget(missionType);
-        Transform bumpTarget = GetExperienceBump(missionType);
+        BuildingData university =
+            EntityRegistry.Instance.GetBuilding(BusinessType.University);
 
-        if (target == null || experienceIcon == null || worldCamera == null)
+        if (university == null ||
+            university.Placeable == null ||
+            worldCamera == null ||
+            colorDatabase == null ||
+            flyingExperienceIconPrefab == null ||
+            flyingExperiencePrefabsContainer == null)
+        {
             return;
+        }
+
+        Transform target;
+        Transform bumpTarget;
+        Rarities currentRarity;
+
+        switch (experienceType)
+        {
+            case ExperienceType.ForBuilding:
+
+                target = university.Placeable.BuildingExperienceTarget;
+                bumpTarget = university.Placeable.BuildingExperienceBump;
+                currentRarity = university.CurrentRarity;
+
+                break;
+
+            case ExperienceType.ForWorker:
+
+                WorkerData worker = university.Placeable.GetAssignedWorker();
+
+                if (worker == null)
+                    return;
+
+                target = university.Placeable.WorkerExperienceTarget;
+                bumpTarget = university.Placeable.WorkerExperienceBump;
+                currentRarity = worker.CurrentRarity;
+
+                break;
+
+            default:
+                return;
+        }
+
+        if (target == null)
+            return;
+
+        ColorCategory colorCategory =
+            RaritySystem.GetColorCategory(currentRarity);
+
+        Color pearlColor = colorDatabase.GetColor(colorCategory);
 
         for (int i = 0; i < flyingIconCount; i++)
         {
@@ -85,49 +163,19 @@ public class ExperienceVFXSystem : MonoBehaviour
     sourcePosition,
     target,
     bumpTarget,
+    pearlColor,
+    experienceType,
     i
 );
         }
-    }
-
-    private Transform GetExperienceTarget(MissionType missionType)
-    {
-        BuildingData university =
-            EntityRegistry.Instance.GetBuilding(BusinessType.University);
-
-        if (university == null || university.Placeable == null)
-            return null;
-
-        if (missionType == MissionType.UpgradeBuilding)
-            return university.Placeable.BuildingExperienceTarget;
-
-        if (missionType == MissionType.UpgradeWorker)
-            return university.Placeable.WorkerExperienceTarget;
-
-        return null;
-    }
-
-    private Transform GetExperienceBump(MissionType missionType)
-    {
-        BuildingData university =
-            EntityRegistry.Instance.GetBuilding(BusinessType.University);
-
-        if (university == null || university.Placeable == null)
-            return null;
-
-        if (missionType == MissionType.UpgradeBuilding)
-            return university.Placeable.BuildingExperienceBump;
-
-        if (missionType == MissionType.UpgradeWorker)
-            return university.Placeable.WorkerExperienceBump;
-
-        return null;
     }
 
     private void SpawnExperienceIcon(
     Vector3 startPosition,
     Transform target,
     Transform bumpTarget,
+    Color pearlColor,
+    ExperienceType experienceType,
     int index)
     {
         GameObject experienceObject = Instantiate(
@@ -138,10 +186,12 @@ public class ExperienceVFXSystem : MonoBehaviour
         RectTransform experienceRect =
             experienceObject.GetComponent<RectTransform>();
 
-        Image experienceImage =
-            experienceObject.GetComponent<Image>();
+        Image spawnedPearlIcon = experienceObject.transform
+            .GetChild(0)
+            .GetComponent<Image>();
 
-        experienceImage.sprite = experienceIcon;
+        // ‘арбуЇмо т≥льки перлину, не бл≥к
+        spawnedPearlIcon.color = pearlColor;
 
         experienceRect.position = startPosition;
         experienceRect.localScale = Vector3.zero;
@@ -191,12 +241,15 @@ public class ExperienceVFXSystem : MonoBehaviour
                 int totalIcons = Mathf.Max(1, flyingIconCount);
                 int totalBumps = Mathf.Min(bumpCount, totalIcons);
 
-                int previousBumps = index * totalBumps / totalIcons;
-                int currentBumps = (index + 1) * totalBumps / totalIcons;
+                int previousBumps =
+                    index * totalBumps / totalIcons;
+
+                int currentBumps =
+                    (index + 1) * totalBumps / totalIcons;
 
                 if (currentBumps > previousBumps)
                 {
-                    PulseTarget(bumpTarget);
+                    PulseTarget(bumpTarget, experienceType);
                 }
             }
 

@@ -57,14 +57,14 @@ public class MissionProgressChangedEvent : GameEvent
 
 public class ExperienceRewardClaimedEvent : GameEvent
 {
-    public MissionType MissionType { get; }
+    public ExperienceType ExperienceType { get; }
     public Vector3 SourcePosition { get; }
 
     public ExperienceRewardClaimedEvent(
-        MissionType missionType,
+        ExperienceType experienceType,
         Vector3 sourcePosition)
     {
-        MissionType = missionType;
+        ExperienceType = experienceType;
         SourcePosition = sourcePosition;
     }
 }

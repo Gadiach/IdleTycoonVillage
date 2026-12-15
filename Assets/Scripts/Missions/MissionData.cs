@@ -21,10 +21,10 @@ public class MissionData : ScriptableObject
 
     [Header("Reward")]
     public RewardType rewardType;
-
     public CurrencyType rewardCurrency;
     [Min(0)] public int rewardAmount;
 
+    public ExperienceType experienceType;
     [Min(0)] public int experienceReward;
 
     public bool NeedBusinessType => needBusinessType;

@@ -124,8 +124,8 @@ public class MissionItemUI : MonoBehaviour
         {
             EventManager.Instance.QueueEvent(
                 new ExperienceRewardClaimedEvent(
-                    mission.Data.missionType,
-                    rewardIcon.position
+                mission.Data.experienceType,
+                rewardIcon.position
                 )
             );
         }
