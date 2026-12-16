@@ -1719,6 +1719,7 @@ GameObject:
   - component: {fileID: 863576713045479790}
   - component: {fileID: -1920402991600211836}
   - component: {fileID: 3938421713433595799}
+  - component: {fileID: 7955920665959527451}
   m_Layer: 6
   m_Name: University
   m_TagString: Untagged
@@ -2009,3 +2010,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   upgradeIndicator: {fileID: 458524891656179316}
+--- !u!114 &7955920665959527451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9193094272671895835}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c48dac1dc44e69144a82c8ac099ed4cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  buildingData: {fileID: -1920402991600211836}
+  buildingSpriteRenderer: {fileID: 2814236475549060055}
+  buildingIconDatabase: {fileID: 11400000, guid: c274d723862c34c49bc2d900e4ea3dd6, type: 2}
