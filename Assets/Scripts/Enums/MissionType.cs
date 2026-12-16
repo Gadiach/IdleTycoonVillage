@@ -14,7 +14,8 @@ public enum MissionType
 
     #region Workers
     HireWorker,
-    UpgradeWorker,
+    UpgradeWorkerLevel,
+    UpgradeWorkerTier,
     AssignWorker,
     #endregion
 

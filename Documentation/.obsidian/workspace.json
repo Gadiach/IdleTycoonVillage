@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "UI Style Guide/1. Shape/0. Grid and sizes.md",
+                "file": "Game/Architecture/University/UniversityUI.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "0. Grid and sizes"
+              "title": "UniversityUI"
             }
           }
         ]
@@ -180,28 +180,31 @@
       "bases:Create new base": false
     }
   },
-  "active": "f0fa87368f116030",
+  "active": "7ccc4096e4e3254f",
   "lastOpenFiles": [
-    "UI Style Guide/1. Shape/1. Corner Radius.md",
-    "UI Style Guide/1. Shape/0. Grid and sizes.md",
-    "UI Style Guide/6. Components.md",
-    "UI Style Guide/1. Shape/7. Safe Area.md",
+    "Game/Architecture/University/UniversityManager.md",
+    "Game/Architecture/University/BlueprintItemUI.md",
+    "Game/Architecture/University/BlueprintItem.md",
+    "How to make UI consistent.md",
+    "How to create a new prefab(building, worker, etc.).md",
     "UI Style Guide/Export.md",
     "UI Style Guide/Unity Import.md",
+    "UI Style Guide/6. Components.md",
     "UI Style Guide/5. Icons.md",
     "UI Style Guide/4. Typography.md",
     "UI Style Guide/3. Lighting.md",
     "UI Style Guide/2. Color.md",
+    "UI Style Guide/1. Shape/7. Safe Area.md",
+    "UI Style Guide/1. Shape/0. Grid and sizes.md",
+    "UI Style Guide/1. Shape/1. Corner Radius.md",
     "UI Style Guide/1. Shape/4. Shadow.md",
     "UI Style Guide/1. Shape/5. Panel Padding.md",
     "UI Style Guide/1. Shape/2. Border Thickness.md",
     "UI Style Guide/1. Shape/3. Inner Stroke.md",
     "UI Style Guide/1. Shape",
-    "How to make UI consistent.md",
     "UI Style Guide",
     "How to edit a Shop Item().md",
     "How to create a Shop Item(Building, Worker etc.).md",
-    "How to create a new prefab(building, worker, etc.).md",
     "How to change a Shop Item Icon",
     "Game/Architecture/Shop/ShopManager.md",
     "How to create a Shop Item",
@@ -209,9 +212,6 @@
     "Game/Architecture/Core/LevelSystem.md",
     "Game/Architecture/Core/CurrencySystem.md",
     "Game/Architecture/Core/EventManager.md",
-    "Game/Architecture/Core/GameManager.md",
-    "Game/Architecture/UI/ScrollReset.md",
-    "Game/Architecture/UI/TabGroup.md",
     "Game/Architecture/Buildings/BuildingUI",
     "Game/Architecture/UI",
     "Game/Architecture/World",

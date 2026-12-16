@@ -99,7 +99,7 @@ public class MissionSystem : MonoBehaviour
             InitializeBuildingUpgradeProgress(mission);
             break;
 
-        case MissionType.UpgradeWorker:
+        case MissionType.UpgradeWorkerLevel:
             InitializeWorkerUpgradeProgress(mission);
             break;
             case MissionType.UpgradeBuildingTier:
@@ -193,7 +193,7 @@ public class MissionSystem : MonoBehaviour
     {
         foreach (MissionRuntime mission in allMissions)
         {
-            if (mission.Data.missionType != MissionType.UpgradeWorker)
+            if (mission.Data.missionType != MissionType.UpgradeWorkerLevel)
                 continue;
 
             if (mission.Completed)
