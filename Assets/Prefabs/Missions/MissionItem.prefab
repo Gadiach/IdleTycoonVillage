@@ -35,7 +35,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -22.3, y: -14.3}
-  m_SizeDelta: {x: 24.825, y: 21.988}
+  m_SizeDelta: {x: 22.1102, y: 21.988}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6021434390811407405
 CanvasRenderer:
@@ -150,6 +150,81 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &2264624232478660079
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2977429797711231378}
+  - component: {fileID: 5755259266591126390}
+  - component: {fileID: 5305942728192995139}
+  m_Layer: 5
+  m_Name: GlareOnPearlEffectIcon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &2977429797711231378
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2264624232478660079}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6672389838343050898}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -22.3, y: -14.3}
+  m_SizeDelta: {x: 22.1102, y: 21.988}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &5755259266591126390
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2264624232478660079}
+  m_CullTransparentMesh: 1
+--- !u!114 &5305942728192995139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2264624232478660079}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: ec98f58394c12ab4fb4e2371c7358601, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &5315212698849515298
 GameObject:
   m_ObjectHideFlags: 0
@@ -183,6 +258,7 @@ RectTransform:
   m_Children:
   - {fileID: 9135786104801191773}
   - {fileID: 5014217013099333585}
+  - {fileID: 2977429797711231378}
   - {fileID: 8665532642011240863}
   - {fileID: 2417911051651278126}
   m_Father: {fileID: 3278903158811762731}
@@ -467,6 +543,10 @@ MonoBehaviour:
   claimRewardText: {fileID: 3209770081362656717}
   rewardIcon: {fileID: 3278903158811762731}
   claimButtonImage: {fileID: 5186235814861685269}
+  currencyIconDatabase: {fileID: 11400000, guid: a4bca184a076dec4a902aaae77342fcd, type: 2}
+  experienceIcon: {fileID: 21300000, guid: de42974c04d8bd741a0d45c84489a745, type: 3}
+  rewardIconImage: {fileID: 1972297723817800161}
+  glareOnPearlEffectIcon: {fileID: 2264624232478660079}
   progressBar: {fileID: 5973194231776002304}
   colorDatabase: {fileID: 11400000, guid: 9609f98199755e44e863f7050b68617b, type: 2}
 --- !u!1 &8075205581119998920

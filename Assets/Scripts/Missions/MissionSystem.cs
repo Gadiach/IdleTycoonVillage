@@ -27,6 +27,8 @@ public class MissionSystem : MonoBehaviour
         EventManager.Instance.AddListener<BuildingUpgradedEvent>(OnBuildingUpgraded);
         EventManager.Instance.AddListener<WorkerAssignedToBuildingEvent>(OnWorkerAssigned);
         EventManager.Instance.AddListener<WorkerUpgradedEvent>(OnWorkerUpgraded);
+        EventManager.Instance.AddListener<BuildingTierOrRarityChangedEvent>(
+    OnBuildingTierOrRarityChanged);
     }
 
     private void OnDisable()
@@ -40,6 +42,8 @@ public class MissionSystem : MonoBehaviour
         EventManager.Instance.RemoveListener<BuildingUpgradedEvent>(OnBuildingUpgraded);
         EventManager.Instance.RemoveListener<WorkerAssignedToBuildingEvent>(OnWorkerAssigned);
         EventManager.Instance.RemoveListener<WorkerUpgradedEvent>(OnWorkerUpgraded);
+        EventManager.Instance.RemoveListener<BuildingTierOrRarityChangedEvent>(
+    OnBuildingTierOrRarityChanged);
     }
 
     #region Initialization
@@ -71,18 +75,37 @@ public class MissionSystem : MonoBehaviour
         }
     }
 
+    private void InitializeBuildingTierProgress(MissionRuntime mission)
+    {
+        BuildingData building = EntityRegistry.Instance.GetBuilding(
+            mission.Data.TargetBusinessType
+        );
+
+        if (building == null)
+            return;
+
+        if (mission.Data.NeedRarity &&
+            mission.Data.TargetRarity != building.CurrentRarity)
+            return;
+
+        mission.SetProgress((int)building.CurrentTier);
+    }
+
     private void InitializeMissionProgress(MissionRuntime mission)
 {
     switch (mission.Data.missionType)
     {
-        case MissionType.UpgradeBuilding:
+        case MissionType.UpgradeBuildingLevel:
             InitializeBuildingUpgradeProgress(mission);
             break;
 
         case MissionType.UpgradeWorker:
             InitializeWorkerUpgradeProgress(mission);
             break;
-    }
+            case MissionType.UpgradeBuildingTier:
+                InitializeBuildingTierProgress(mission);
+                break;
+        }
 }
 
     private void InitializeBuildingUpgradeProgress(MissionRuntime mission)
@@ -193,11 +216,43 @@ public class MissionSystem : MonoBehaviour
         }
     }
 
+    private void OnBuildingTierOrRarityChanged(
+    BuildingTierOrRarityChangedEvent info)
+    {
+        UpdateBuildingTierMissionProgress(info.Building);
+    }
+
+    private void UpdateBuildingTierMissionProgress(BuildingData building)
+    {
+        foreach (MissionRuntime mission in allMissions)
+        {
+            if (mission.Data.missionType != MissionType.UpgradeBuildingTier)
+                continue;
+
+            if (mission.Completed || mission.Claimed)
+                continue;
+
+            if (mission.Data.NeedBusinessType &&
+                mission.Data.TargetBusinessType != building.BusinessType)
+                continue;
+
+            if (mission.Data.NeedRarity &&
+                mission.Data.TargetRarity != building.CurrentRarity)
+                continue;
+
+            mission.SetProgress((int)building.CurrentTier);
+
+            EventManager.Instance.QueueEvent(
+                new MissionProgressChangedEvent(mission)
+            );
+        }
+    }
+
     private void UpdateBuildingUpgradeProgress(BuildingData building)
     {
         foreach (MissionRuntime mission in allMissions)
         {
-            if (mission.Data.missionType != MissionType.UpgradeBuilding)
+            if (mission.Data.missionType != MissionType.UpgradeBuildingLevel)
                 continue;
 
             if (mission.Completed)

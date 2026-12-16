@@ -10,15 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f4665476dc4e4e4094f2540e8c19df9, type: 3}
-  m_Name: UpgradeRig
+  m_Name: UpgradeFarmTier3R1
   m_EditorClassIdentifier: 
+  id: upgrade_farm_primitive
+  missionName: Upgrade farm tier 3
+  missionType: 4
+  targetValue: 3
   needBusinessType: 1
-  targetBusinessType: 1
+  targetBusinessType: 0
   needRarity: 1
   targetRarity: 0
-  id: upgrade_rig_primitive
-  missionName: Upgrade rig
-  missionType: 3
-  targetValue: 2
+  rewardType: 1
+  rewardCurrencyCategory: 0
   rewardCurrency: 0
   rewardAmount: 40
+  experienceType: 0
+  experienceReward: 10

@@ -55,6 +55,16 @@ public class MissionProgressChangedEvent : GameEvent
     }
 }
 
+public class ExperienceLimitReachedEvent : GameEvent
+{
+    public ExperienceType ExperienceType { get; }
+
+    public ExperienceLimitReachedEvent(ExperienceType experienceType)
+    {
+        ExperienceType = experienceType;
+    }
+}
+
 public class ExperienceRewardClaimedEvent : GameEvent
 {
     public ExperienceType ExperienceType { get; }

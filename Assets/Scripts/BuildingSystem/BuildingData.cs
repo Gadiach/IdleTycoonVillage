@@ -223,7 +223,16 @@ public class BuildingData : MonoBehaviour
             IsMaxRarity)
             return;
 
+        bool wasReady = CanUpgradeRarityWithXP;
+
         CurrentXP += amount;
+
+        if (!wasReady && CanUpgradeRarityWithXP)
+        {
+            EventManager.Instance.QueueEvent(
+                new ExperienceLimitReachedEvent(ExperienceType.ForBuilding)
+            );
+        }
     }
 
     public bool TryUpgradeRarityWithXP()

@@ -84,6 +84,9 @@ public class MissionDataEditor : Editor
                     serializedObject.FindProperty("rewardCurrency"));
 
                 EditorGUILayout.PropertyField(
+                    serializedObject.FindProperty("rewardCurrencyCategory"));
+
+                EditorGUILayout.PropertyField(
                     serializedObject.FindProperty("rewardAmount"));
                 break;
 

@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using DG.Tweening;
 
 public class UniversityUI : MonoBehaviour
 {
@@ -36,6 +38,25 @@ public class UniversityUI : MonoBehaviour
     [SerializeField] private Sprite addBuildingBPButtonInactiveSprite;
     [SerializeField] private Image buildingBlueprintIcon;
 
+    [Header("Building Progression")]
+    [SerializeField] private ProgressBarUI buildingExperienceBar;
+    private int lastDisplayedBuildingXP;
+    [SerializeField] private TextMeshProUGUI buildingExperienceText;
+
+    [Header("Worker Progression")]
+    [SerializeField] private ProgressBarUI workerExperienceBar;
+    private int lastDisplayedWorkerXP;
+    [SerializeField] private TextMeshProUGUI workerExperienceText;
+
+    [Header("Experience Upgrade Buttons")]
+    [SerializeField] private Button upgradeRarityOfUniversityButton;
+    [SerializeField] private Button upgradeRarityOfWorkerButton;
+
+    private bool universityUpgradeButtonShown;
+    private bool workerUpgradeButtonShown;
+    private ExperienceType? pendingUpgradeHighlight;
+
+
     private void Awake()
     {
         Instance = this;
@@ -44,6 +65,23 @@ public class UniversityUI : MonoBehaviour
         blackBackground.SetActive(false);
     }
 
+    private void OnEnable()
+    {
+        upgradeRarityOfUniversityButton.onClick.AddListener(
+            OnUpgradeUniversityButtonClicked);
+
+        upgradeRarityOfWorkerButton.onClick.AddListener(
+            OnUpgradeWorkerButtonClicked);
+    }
+
+    private void OnDisable()
+    {
+        upgradeRarityOfUniversityButton.onClick.RemoveListener(
+            OnUpgradeUniversityButtonClicked);
+
+        upgradeRarityOfWorkerButton.onClick.RemoveListener(
+            OnUpgradeWorkerButtonClicked);
+    }
 
     public void CreateAndInitializeBlueprintItems(Dictionary<BuildShopCategory, List<BlueprintItem>> blueprintItems)
     {
@@ -68,6 +106,109 @@ public class UniversityUI : MonoBehaviour
 
             itemUI.Initialize(item, currencyIconDatabase.GetIcon(item.CurrencyCategory));
         }
+    }
+
+    private void UpdateExperienceBars()
+    {
+
+        BuildingData university =
+            EntityRegistry.Instance.GetBuilding(BusinessType.University);
+
+        if (university == null)
+            return;
+
+        UpdateBuildingExperienceBar(university);
+
+        WorkerData worker = university.Placeable?.GetAssignedWorker();
+
+        if (worker != null)
+        {
+            UpdateWorkerExperienceBar(worker);
+        }
+        else
+        {
+            workerExperienceBar.SetProgress(0f, false);
+        }
+    }
+
+    private void UpdateBuildingExperienceBar(BuildingData university)
+    {
+        buildingExperienceBar.SetColor(
+            RaritySystem.GetColorCategory(university.CurrentRarity)
+        );
+
+        buildingExperienceText.text =
+            $"{university.CurrentXP}/{university.RequiredXP}";
+
+        float previousProgress = university.RequiredXP > 0
+            ? Mathf.Clamp01((float)lastDisplayedBuildingXP / university.RequiredXP)
+            : 0f;
+
+        float currentProgress = university.ExperienceProgress;
+
+        buildingExperienceBar.SetProgress(previousProgress, false);
+
+        buildingExperienceBar.SetProgress(
+    currentProgress,
+    true,
+    () =>
+    {
+        lastDisplayedBuildingXP = university.CurrentXP;
+
+        if (university.CanUpgradeRarityWithXP)
+        {
+            universityUpgradeButtonShown = true;
+            upgradeRarityOfUniversityButton.gameObject.SetActive(true);
+
+            if (pendingUpgradeHighlight == ExperienceType.ForBuilding)
+            {
+                PlayUpgradeButtonBump(upgradeRarityOfUniversityButton);
+                pendingUpgradeHighlight = null;
+            }
+        }
+    },
+            0.25f
+        );
+    }
+
+    private void UpdateWorkerExperienceBar(WorkerData worker)
+    {
+        workerExperienceBar.SetColor(
+            RaritySystem.GetColorCategory(worker.CurrentRarity)
+        );
+
+        workerExperienceText.text =
+            $"{worker.CurrentXP}/{worker.RequiredXP}";
+
+        float previousProgress = worker.RequiredXP > 0
+            ? Mathf.Clamp01((float)lastDisplayedWorkerXP / worker.RequiredXP)
+            : 0f;
+
+        float currentProgress = worker.ExperienceProgress;
+
+        workerExperienceBar.SetProgress(previousProgress, false);
+
+        workerExperienceBar.SetProgress(
+    currentProgress,
+    true,
+    () =>
+    {
+        lastDisplayedWorkerXP = worker.CurrentXP;
+
+        if (worker.CanUpgradeRarityWithXP)
+        {
+            workerUpgradeButtonShown = true;
+            upgradeRarityOfWorkerButton.gameObject.SetActive(true);
+
+            if (pendingUpgradeHighlight == ExperienceType.ForWorker)
+            {
+                PlayUpgradeButtonBump(upgradeRarityOfWorkerButton);
+                pendingUpgradeHighlight = null;
+            }
+        }
+    },
+            0.25f
+        );
     }
 
     private void UpdateBlueprintIconColor(Image icon, bool isActive)
@@ -143,6 +284,36 @@ public class UniversityUI : MonoBehaviour
         }
     }
 
+    private void PlayUpgradeButtonBump(Button button)
+    {
+        RectTransform rect = button.transform as RectTransform;
+
+        rect.DOKill();
+        rect.localScale = Vector3.one;
+
+        rect.DOScale(1.15f, 0.15f)
+            .SetEase(Ease.OutQuad)
+            .SetLoops(2, LoopType.Yoyo);
+    }
+
+    public void OpenAndHighlightUpgradeButton(ExperienceType experienceType)
+    {
+        pendingUpgradeHighlight = experienceType;
+
+        OpenUniversityPanel();
+
+        Button targetButton =
+            experienceType == ExperienceType.ForBuilding
+                ? upgradeRarityOfUniversityButton
+                : upgradeRarityOfWorkerButton;
+
+        if (targetButton.gameObject.activeInHierarchy)
+        {
+            PlayUpgradeButtonBump(targetButton);
+            pendingUpgradeHighlight = null;
+        }
+    }
+
     private void UpdateAddBuildingBPButton(bool hasWorker)
     {
         AddBuildingBPButton.interactable = hasWorker;
@@ -152,6 +323,40 @@ public class UniversityUI : MonoBehaviour
             : addBuildingBPButtonInactiveSprite;
 
         UpdateBlueprintIconColor(buildingBlueprintIcon, hasWorker);
+    }
+
+    private void OnUpgradeUniversityButtonClicked()
+    {
+        BuildingData university =
+            EntityRegistry.Instance.GetBuilding(BusinessType.University);
+
+        if (university == null || !university.TryUpgradeRarityWithXP())
+            return;
+
+        universityUpgradeButtonShown = false;
+        upgradeRarityOfUniversityButton.gameObject.SetActive(false);
+
+        lastDisplayedBuildingXP = university.CurrentXP;
+
+        UpdateUniversityBuildingIcon();
+        UpdateBuildingExperienceBar(university);
+    }
+
+    private void OnUpgradeWorkerButtonClicked()
+    {
+        WorkerData worker =
+            EntityRegistry.Instance.GetWorker(BusinessType.University);
+
+        if (worker == null || !worker.TryUpgradeRarityWithXP())
+            return;
+
+        workerUpgradeButtonShown = false;
+        upgradeRarityOfWorkerButton.gameObject.SetActive(false);
+
+        lastDisplayedWorkerXP = worker.CurrentXP;
+
+        UpdateUniversityWorkerUI();
+        UpdateWorkerExperienceBar(worker);
     }
 
     public void TryOpenUniversity()
@@ -207,6 +412,16 @@ public class UniversityUI : MonoBehaviour
 
         universityPanel.SetActive(true);
         blackBackground.SetActive(true);
+
+        upgradeRarityOfUniversityButton.gameObject.SetActive(
+    universityUpgradeButtonShown
+);
+
+        upgradeRarityOfWorkerButton.gameObject.SetActive(
+            workerUpgradeButtonShown
+        );
+
+        UpdateExperienceBars();
     }
 
     public void CloseUniversityPanel()

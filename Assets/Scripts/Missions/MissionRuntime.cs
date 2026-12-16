@@ -61,17 +61,17 @@ public class MissionRuntime
 
     private void GiveExperienceReward()
     {
-        if (Data.missionType == MissionType.UpgradeBuilding)
+        BuildingData university =
+            EntityRegistry.Instance.GetBuilding(BusinessType.University);
+
+        if (Data.experienceType == ExperienceType.ForBuilding)
         {
-            EntityRegistry.Instance
-                .GetBuilding(BusinessType.University)
-                .AddExperience(Data.experienceReward);
+            university.AddExperience(Data.experienceReward);
         }
-        else if (Data.missionType == MissionType.UpgradeWorker)
+        else if (Data.experienceType == ExperienceType.ForWorker)
         {
-            EntityRegistry.Instance
-                .GetWorker(BusinessType.University)
-                .AddExperience(Data.experienceReward);
+            WorkerData worker = university.Placeable.GetAssignedWorker();
+            worker.AddExperience(Data.experienceReward);
         }
     }
 
@@ -115,32 +115,48 @@ public class MissionRuntime
         if (!IsExperienceReward)
             return true;
 
-        if (Data.missionType == MissionType.UpgradeBuilding)
+        BuildingData university =
+            EntityRegistry.Instance.GetBuilding(BusinessType.University);
+
+        if (university == null)
         {
-            if (!HasUniversity())
+            OpenAndHighlightUniversityItemInBuildShop();
+            return false;
+        }
+
+        if (Data.experienceType == ExperienceType.ForBuilding)
+        {
+            if (university.CanUpgradeRarityWithXP)
             {
-                OpenAndHighlightUniversityItemInBuildShop();
+                UniversityUI.Instance.OpenAndHighlightUpgradeButton(
+                    ExperienceType.ForBuilding
+                );
+
                 return false;
             }
         }
-
-        if (Data.missionType == MissionType.UpgradeWorker)
+        else if (Data.experienceType == ExperienceType.ForWorker)
         {
-            if (!HasUniversity())
+            WorkerData worker =
+                EntityRegistry.Instance.GetWorker(BusinessType.University);
+
+            if (worker == null)
             {
-                OpenAndHighlightUniversityItemInBuildShop();
+                OpenAndHighlightUniversityWorkerItemInBuildShop();
                 return false;
             }
 
-            if (!HasUniversityWorker())
+            if (worker.CanUpgradeRarityWithXP)
             {
-                OpenAndHighlightUniversityWorkerItemInBuildShop();
+                UniversityUI.Instance.OpenAndHighlightUpgradeButton(
+                    ExperienceType.ForWorker
+                );
+
                 return false;
             }
         }
 
         GiveExperienceReward();
-
         return true;
     }
 

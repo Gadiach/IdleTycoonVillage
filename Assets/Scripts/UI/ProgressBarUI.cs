@@ -34,8 +34,11 @@ public class ProgressBarUI : MonoBehaviour
         }
     }
 
-    public void SetProgress(float progress, bool animate = true,
-        System.Action onComplete = null)
+    public void SetProgress(
+    float progress,
+    bool animate = true,
+    System.Action onComplete = null,
+    float delay = 0f)
     {
         progress = Mathf.Clamp01(progress);
 
@@ -60,6 +63,7 @@ public class ProgressBarUI : MonoBehaviour
                 },
                 progress,
                 animationDuration)
+            .SetDelay(delay)
             .SetEase(Ease.OutCubic)
             .OnComplete(() =>
             {

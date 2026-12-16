@@ -1994,7 +1994,7 @@ MonoBehaviour:
   economyConfig: {fileID: 11400000, guid: 27f9214265c312c409365978b9d66f34, type: 2}
   upgradeCostConfig: {fileID: 11400000, guid: 5b077f49c33707e409e65c02197aa4d9, type: 2}
   startProductionOnPlace: 1
-  progressionType: 0
+  progressionType: 1
   experienceConfig: {fileID: 11400000, guid: 9c51fd36689b45e4aae6d5a6b0157390, type: 2}
 --- !u!114 &3938421713433595799
 MonoBehaviour:

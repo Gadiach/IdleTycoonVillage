@@ -235,7 +235,16 @@ public class WorkerData
             IsMaxRarity)
             return;
 
+        bool wasReady = CanUpgradeRarityWithXP;
+
         CurrentXP += amount;
+
+        if (!wasReady && CanUpgradeRarityWithXP)
+        {
+            EventManager.Instance.QueueEvent(
+                new ExperienceLimitReachedEvent(ExperienceType.ForWorker)
+            );
+        }
     }
 
     public bool TryUpgradeRarityWithXP()

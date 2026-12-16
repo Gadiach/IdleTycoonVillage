@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   experienceEntries:
   - Rarity: 0
-    UniversityXPToNextRarity: 100
-    WorkerXPToNextRarity: 100
+    UniversityXPToNextRarity: 10
+    WorkerXPToNextRarity: 10
   - Rarity: 1
-    UniversityXPToNextRarity: 200
-    WorkerXPToNextRarity: 200
+    UniversityXPToNextRarity: 10
+    WorkerXPToNextRarity: 10
   - Rarity: 2
     UniversityXPToNextRarity: 300
     WorkerXPToNextRarity: 300

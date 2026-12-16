@@ -12,6 +12,10 @@ public class MissionItemUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI claimRewardText; 
     [SerializeField] private RectTransform rewardIcon;
     [SerializeField] private Image claimButtonImage;
+    [SerializeField] private CurrencyIconDatabase currencyIconDatabase;
+    [SerializeField] private Sprite experienceIcon;
+    [SerializeField] private Image rewardIconImage;
+    [SerializeField] private GameObject glareOnPearlEffectIcon;
 
     [SerializeField] private ProgressBarUI progressBar;
 
@@ -24,6 +28,8 @@ public class MissionItemUI : MonoBehaviour
     public void Initialize(MissionRuntime missionRuntime, Sprite missionIcon)
     {
         mission = missionRuntime;
+
+        UpdateRewardIcon();
 
         missionNameText.text = mission.Data.missionName;
         iconImage.sprite = missionIcon;
@@ -53,6 +59,12 @@ public class MissionItemUI : MonoBehaviour
         claimButton.onClick.AddListener(OnClaimButtonClicked);
         EventManager.Instance.AddListener<BuildingPlacedEvent>(OnRequirementsChanged);
         EventManager.Instance.AddListener<WorkerAssignedToBuildingEvent>(OnRequirementsChanged);
+        EventManager.Instance.AddListener<ExperienceLimitReachedEvent>(
+    OnExperienceLimitReached);
+        EventManager.Instance.AddListener<BuildingTierOrRarityChangedEvent>(
+    OnBuildingRarityChanged);
+        EventManager.Instance.AddListener<WorkerTierOrRarityChangedEvent>(
+    OnWorkerRarityChanged);
     }
 
     private void OnDisable()
@@ -67,6 +79,12 @@ public class MissionItemUI : MonoBehaviour
 
         EventManager.Instance.RemoveListener<BuildingPlacedEvent>(OnRequirementsChanged);
         EventManager.Instance.RemoveListener<WorkerAssignedToBuildingEvent>(OnRequirementsChanged);
+        EventManager.Instance.RemoveListener<ExperienceLimitReachedEvent>(
+    OnExperienceLimitReached);
+        EventManager.Instance.RemoveListener<BuildingTierOrRarityChangedEvent>(
+    OnBuildingRarityChanged);
+        EventManager.Instance.RemoveListener<WorkerTierOrRarityChangedEvent>(
+    OnWorkerRarityChanged);
     }
 
     private void OnRequirementsChanged(BuildingPlacedEvent info)
@@ -91,13 +109,92 @@ public class MissionItemUI : MonoBehaviour
         claimButtonImage.color = colorDatabase.GetColor(colorCategory);
     }
 
+    private void OnExperienceLimitReached(ExperienceLimitReachedEvent info)
+    {
+        if (mission == null || !mission.IsExperienceReward)
+            return;
+
+        if (mission.Data.experienceType != info.ExperienceType)
+            return;
+
+        UpdateRewardIcon();
+        RefreshClaimButtonColor();
+    }
+
+    private void OnBuildingRarityChanged(BuildingTierOrRarityChangedEvent info)
+    {
+        if (mission == null || !mission.IsExperienceReward)
+            return;
+
+        if (info.Building.BusinessType != BusinessType.University)
+            return;
+
+        UpdateRewardIcon();
+        RefreshClaimButtonColor();
+    }
+
+    private void OnWorkerRarityChanged(WorkerTierOrRarityChangedEvent info)
+    {
+        if (mission == null || !mission.IsExperienceReward)
+            return;
+
+        if (info.Worker.BusinessType != BusinessType.University)
+            return;
+
+        UpdateRewardIcon();
+        RefreshClaimButtonColor();
+    }
+
+    private void UpdateRewardIcon()
+    {
+        bool isExperience = mission.IsExperienceReward;
+
+        glareOnPearlEffectIcon.SetActive(isExperience);
+
+        rewardIconImage.sprite = isExperience
+            ? experienceIcon
+            : currencyIconDatabase.GetIcon(mission.Data.rewardCurrencyCategory);
+
+        rewardIconImage.color = Color.white;
+
+        if (!isExperience)
+            return;
+
+        Rarities rarity = Rarities.Primitive;
+
+        if (mission.Data.experienceType == ExperienceType.ForBuilding)
+        {
+            BuildingData university =
+                EntityRegistry.Instance.GetBuilding(BusinessType.University);
+
+            if (university != null)
+            {
+                rarity = university.CanUpgradeRarityWithXP
+                    ? university.NextRarity
+                    : university.CurrentRarity;
+            }
+        }
+        else if (mission.Data.experienceType == ExperienceType.ForWorker)
+        {
+            WorkerData worker =
+                EntityRegistry.Instance.GetWorker(BusinessType.University);
+
+            if (worker != null)
+            {
+                rarity = worker.CanUpgradeRarityWithXP
+                    ? worker.NextRarity
+                    : worker.CurrentRarity;
+            }
+        }
+
+        rewardIconImage.color = colorDatabase.GetColor(
+            RaritySystem.GetColorCategory(rarity)
+        );
+    }
+
     private bool CanReceiveReward()
     {
         if (!mission.IsExperienceReward)
-            return true;
-
-        if (mission.Data.missionType != MissionType.UpgradeBuilding &&
-            mission.Data.missionType != MissionType.UpgradeWorker)
             return true;
 
         BuildingData university =
@@ -106,13 +203,16 @@ public class MissionItemUI : MonoBehaviour
         if (university == null)
             return false;
 
-        if (mission.Data.missionType == MissionType.UpgradeWorker)
-        {
-            return university.Placeable != null &&
-                   university.Placeable.HasWorker();
-        }
+        if (mission.Data.experienceType == ExperienceType.ForBuilding)
+            return !university.CanUpgradeRarityWithXP;
 
-        return true;
+        WorkerData worker =
+            EntityRegistry.Instance.GetWorker(BusinessType.University);
+
+        if (worker == null)
+            return false;
+
+        return !worker.CanUpgradeRarityWithXP;
     }
 
     private void OnClaimButtonClicked()
@@ -154,11 +254,7 @@ public class MissionItemUI : MonoBehaviour
 
     private void ShowClaimButton()
     {
-        ColorCategory colorCategory = CanReceiveReward()
-            ? ColorCategory.ClaimRewardColor
-            : ColorCategory.NeedActionForGettingRewardColor;
-
-        claimButtonImage.color = colorDatabase.GetColor(colorCategory);
+        RefreshClaimButtonColor();
 
         claimButton.gameObject.SetActive(true);
 
@@ -169,6 +265,26 @@ public class MissionItemUI : MonoBehaviour
             .DOScale(1.04f, 0.7f)
             .SetLoops(-1, LoopType.Yoyo)
             .SetEase(Ease.InOutSine);
+    }
+
+    private bool IsExperienceUpgradeRequired()
+    {
+        if (mission == null || !mission.IsExperienceReward)
+            return false;
+
+        BuildingData university =
+            EntityRegistry.Instance.GetBuilding(BusinessType.University);
+
+        if (university == null)
+            return false;
+
+        if (mission.Data.experienceType == ExperienceType.ForBuilding)
+            return university.CanUpgradeRarityWithXP;
+
+        WorkerData worker =
+            EntityRegistry.Instance.GetWorker(BusinessType.University);
+
+        return worker != null && worker.CanUpgradeRarityWithXP;
     }
 
     private void UpdateProgressText(MissionRuntime missionRuntime)

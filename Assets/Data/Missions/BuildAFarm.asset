@@ -21,6 +21,8 @@ MonoBehaviour:
   needRarity: 1
   targetRarity: 0
   rewardType: 0
+  rewardCurrencyCategory: 0
   rewardCurrency: 0
   rewardAmount: 10
-  experienceReward: 0
+  experienceType: 0
+  experienceReward: 10

@@ -21,6 +21,7 @@ public class MissionData : ScriptableObject
 
     [Header("Reward")]
     public RewardType rewardType;
+    public CurrencyCategory rewardCurrencyCategory;
     public CurrencyType rewardCurrency;
     [Min(0)] public int rewardAmount;
 

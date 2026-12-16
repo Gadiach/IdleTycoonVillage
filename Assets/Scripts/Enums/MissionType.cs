@@ -7,7 +7,8 @@ public enum MissionType
 
     #region Buildings
     BuildBuilding,
-    UpgradeBuilding,
+    UpgradeBuildingLevel,
+    UpgradeBuildingTier,
     AutomateBuilding,
     #endregion
 
