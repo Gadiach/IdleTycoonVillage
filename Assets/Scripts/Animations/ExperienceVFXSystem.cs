@@ -20,6 +20,11 @@ public class ExperienceVFXSystem : MonoBehaviour
     [SerializeField] private float spawnInterval = 0.05f;
     [SerializeField] private int bumpCount = 4;
 
+    [Header("Scatter")]
+    [SerializeField] private float scatterRadiusX = 50f;
+    [SerializeField] private float scatterRadiusY = 60f;
+    [SerializeField] private float iconScale = 1f;
+
     [Header("Building Bump")]
     [SerializeField] private float buildingBumpStrength = 0.035f;
     [SerializeField] private float buildingBumpDuration = 0.2f;
@@ -125,15 +130,12 @@ public class ExperienceVFXSystem : MonoBehaviour
         switch (experienceType)
         {
             case ExperienceType.ForBuilding:
-
                 target = university.Placeable.BuildingExperienceTarget;
                 bumpTarget = university.Placeable.BuildingExperienceBump;
                 currentRarity = university.CurrentRarity;
-
                 break;
 
             case ExperienceType.ForWorker:
-
                 WorkerData worker = university.Placeable.GetAssignedWorker();
 
                 if (worker == null)
@@ -142,7 +144,6 @@ public class ExperienceVFXSystem : MonoBehaviour
                 target = university.Placeable.WorkerExperienceTarget;
                 bumpTarget = university.Placeable.WorkerExperienceBump;
                 currentRarity = worker.CurrentRarity;
-
                 break;
 
             default:
@@ -160,13 +161,13 @@ public class ExperienceVFXSystem : MonoBehaviour
         for (int i = 0; i < flyingIconCount; i++)
         {
             SpawnExperienceIcon(
-    sourcePosition,
-    target,
-    bumpTarget,
-    pearlColor,
-    experienceType,
-    i
-);
+                sourcePosition,
+                target,
+                bumpTarget,
+                pearlColor,
+                experienceType,
+                i
+            );
         }
     }
 
@@ -190,12 +191,12 @@ public class ExperienceVFXSystem : MonoBehaviour
             .GetChild(0)
             .GetComponent<Image>();
 
-        // Фарбуємо тільки перлину, не блік
         spawnedPearlIcon.color = pearlColor;
 
         experienceRect.position = startPosition;
         experienceRect.localScale = Vector3.zero;
 
+        // Такий самий Scatter, як у CurrencyVFXSystem
         Vector3 scatterPosition = startPosition + new Vector3(
             Random.Range(-50f, 50f),
             Random.Range(-30f, 60f),
@@ -206,28 +207,44 @@ public class ExperienceVFXSystem : MonoBehaviour
 
         sequence.SetDelay(index * spawnInterval);
 
+        // Поява перлини
         sequence.Append(
             experienceRect
                 .DOScale(1f, scatterDuration)
                 .SetEase(Ease.OutBack)
         );
 
+        // Розліт у випадкову позицію
         sequence.Join(
             experienceRect
                 .DOMove(scatterPosition, scatterDuration)
                 .SetEase(Ease.OutQuad)
         );
 
+        // Прямолінійний політ до будівлі з оновленням її позиції
         sequence.Append(
             DOTween.To(
-                () => experienceRect.position,
-                position => experienceRect.position = position,
-                GetTargetScreenPosition(target),
+                () => 0f,
+                progress =>
+                {
+                    if (experienceRect == null || target == null)
+                        return;
+
+                    Vector3 targetScreenPosition =
+                        worldCamera.WorldToScreenPoint(target.position);
+
+                    experienceRect.position = Vector3.Lerp(
+                        scatterPosition,
+                        targetScreenPosition,
+                        progress
+                    );
+                },
+                1f,
                 flyDuration
-            )
-            .SetEase(Ease.InQuad)
+            ).SetEase(Ease.InQuad)
         );
 
+        // Зменшення перлини під час польоту
         sequence.Join(
             experienceRect
                 .DOScale(0.6f, flyDuration)
@@ -255,10 +272,5 @@ public class ExperienceVFXSystem : MonoBehaviour
 
             Destroy(experienceObject);
         });
-    }
-
-    private Vector3 GetTargetScreenPosition(Transform target)
-    {
-        return worldCamera.WorldToScreenPoint(target.position);
     }
 }

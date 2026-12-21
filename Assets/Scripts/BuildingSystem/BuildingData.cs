@@ -197,11 +197,16 @@ public class BuildingData : MonoBehaviour
         if (!CanUpgradeTierOrRarity)
             return;
 
-        CurrencySystem.Instance.SpendCurrency(TierOrRarityUpgradeCurrency,PriceToUpgradeTierOrRarity);
+        CurrencySystem.Instance.SpendCurrency(
+            TierOrRarityUpgradeCurrency,
+            PriceToUpgradeTierOrRarity
+        );
 
         ApplyTierOrRarityUpgrade();
 
-        EventManager.Instance.QueueEvent(new BuildingTierOrRarityChangedEvent(this));
+        EventManager.Instance.QueueEvent(
+            new BuildingTierOrRarityChangedEvent(this)
+        );
     }
 
     private void ApplyTierOrRarityUpgrade()
@@ -209,12 +214,23 @@ public class BuildingData : MonoBehaviour
         if (CurrentTier < Tiers.Tier5)
         {
             CurrentTier = NextTier;
+
+            EventManager.Instance.QueueEvent(
+                new BuildingTierChangedEvent(this)
+            );
+
             return;
         }
 
         CurrentTier = Tiers.Tier1;
         CurrentRarity = NextRarity;
+
+        EventManager.Instance.QueueEvent(
+            new BuildingRarityChangedEvent(this)
+        );
     }
+
+
 
     public void AddExperience(int amount)
     {
@@ -243,6 +259,10 @@ public class BuildingData : MonoBehaviour
         CurrentXP -= RequiredXP;
 
         CurrentRarity = NextRarity;
+
+        EventManager.Instance.QueueEvent(
+            new BuildingRarityChangedEvent(this)
+        );
 
         EventManager.Instance.QueueEvent(
             new BuildingTierOrRarityChangedEvent(this)

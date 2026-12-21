@@ -274,6 +274,26 @@ public class CurrencyVFXCompletedEvent : GameEvent
     }
 }
 
+public class BuildingTierChangedEvent : GameEvent
+{
+    public BuildingData Building { get; }
+
+    public BuildingTierChangedEvent(BuildingData building)
+    {
+        Building = building;
+    }
+}
+
+public class BuildingRarityChangedEvent : GameEvent
+{
+    public BuildingData Building { get; }
+
+    public BuildingRarityChangedEvent(BuildingData building)
+    {
+        Building = building;
+    }
+}
+
 public class BuildingClickedEvent : GameEvent
 {
     public BuildingData Building { get; }
@@ -291,6 +311,16 @@ public class ShopItemDragStartedEvent : GameEvent
     public ShopItemDragStartedEvent(BuildShopItem shopItem)
     {
         ShopItem = shopItem;
+    }
+}
+
+public class BuildingPanelClosedEvent : GameEvent
+{
+    public BuildingData Building { get; }
+
+    public BuildingPanelClosedEvent(BuildingData building)
+    {
+        Building = building;
     }
 }
 

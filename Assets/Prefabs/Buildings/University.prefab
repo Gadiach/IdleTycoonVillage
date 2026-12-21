@@ -266,12 +266,12 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: b2a15ad7ae7ba60449b515a46296f1c8, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c9895352466a1c54d90112a9fc17a37c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 10.24, y: 10.24}
+  m_Size: {x: 10.25, y: 10.25}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -1054,6 +1054,37 @@ MonoBehaviour:
   shakeDuration: 0.8
   vibrato: 4
   interval: 7
+--- !u!1 &5764107224288751615
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1963852779841997715}
+  m_Layer: 6
+  m_Name: ParticleSpawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1963852779841997715
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5764107224288751615}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 3.83, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 394346547106696334}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5796074076012155531
 GameObject:
   m_ObjectHideFlags: 0
@@ -1741,6 +1772,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2636451570895963913}
+  - {fileID: 1963852779841997715}
   - {fileID: 5657865453328653239}
   - {fileID: 3116570268343012989}
   - {fileID: 3428374622755283134}
@@ -2025,3 +2057,4 @@ MonoBehaviour:
   buildingData: {fileID: -1920402991600211836}
   buildingSpriteRenderer: {fileID: 2814236475549060055}
   buildingIconDatabase: {fileID: 11400000, guid: c274d723862c34c49bc2d900e4ea3dd6, type: 2}
+  particleSpawnPoint: {fileID: 1963852779841997715}

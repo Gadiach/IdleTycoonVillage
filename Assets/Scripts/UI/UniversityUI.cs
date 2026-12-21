@@ -72,6 +72,9 @@ public class UniversityUI : MonoBehaviour
 
         upgradeRarityOfWorkerButton.onClick.AddListener(
             OnUpgradeWorkerButtonClicked);
+
+        EventManager.Instance.AddListener<BuildingRarityChangedEvent>(
+            OnBuildingRarityChanged);
     }
 
     private void OnDisable()
@@ -81,6 +84,12 @@ public class UniversityUI : MonoBehaviour
 
         upgradeRarityOfWorkerButton.onClick.RemoveListener(
             OnUpgradeWorkerButtonClicked);
+
+        if (EventManager.Instance == null)
+            return;
+
+        EventManager.Instance.RemoveListener<BuildingRarityChangedEvent>(
+            OnBuildingRarityChanged);
     }
 
     public void CreateAndInitializeBlueprintItems(Dictionary<BuildShopCategory, List<BlueprintItem>> blueprintItems)
@@ -167,7 +176,7 @@ public class UniversityUI : MonoBehaviour
             }
         }
     },
-            0.25f
+            0.15f
         );
     }
 
@@ -337,9 +346,6 @@ public class UniversityUI : MonoBehaviour
         upgradeRarityOfUniversityButton.gameObject.SetActive(false);
 
         lastDisplayedBuildingXP = university.CurrentXP;
-
-        UpdateUniversityBuildingIcon();
-        UpdateBuildingExperienceBar(university);
     }
 
     private void OnUpgradeWorkerButtonClicked()
@@ -357,6 +363,18 @@ public class UniversityUI : MonoBehaviour
 
         UpdateUniversityWorkerUI();
         UpdateWorkerExperienceBar(worker);
+    }
+
+    private void OnBuildingRarityChanged(BuildingRarityChangedEvent info)
+    {
+        if (info.Building == null ||
+            info.Building.BusinessType != BusinessType.University)
+            return;
+
+        if (!universityPanel.activeSelf)
+            return;
+
+        CloseUniversityPanel();
     }
 
     public void TryOpenUniversity()
@@ -426,7 +444,17 @@ public class UniversityUI : MonoBehaviour
 
     public void CloseUniversityPanel()
     {
+        BuildingData university =
+            EntityRegistry.Instance.GetBuilding(BusinessType.University);
+
         universityPanel.SetActive(false);
         blackBackground.SetActive(false);
+
+        if (university == null)
+            return;
+
+        EventManager.Instance.QueueEvent(
+            new BuildingPanelClosedEvent(university)
+        );
     }
 }

@@ -267,26 +267,6 @@ public class MissionItemUI : MonoBehaviour
             .SetEase(Ease.InOutSine);
     }
 
-    private bool IsExperienceUpgradeRequired()
-    {
-        if (mission == null || !mission.IsExperienceReward)
-            return false;
-
-        BuildingData university =
-            EntityRegistry.Instance.GetBuilding(BusinessType.University);
-
-        if (university == null)
-            return false;
-
-        if (mission.Data.experienceType == ExperienceType.ForBuilding)
-            return university.CanUpgradeRarityWithXP;
-
-        WorkerData worker =
-            EntityRegistry.Instance.GetWorker(BusinessType.University);
-
-        return worker != null && worker.CanUpgradeRarityWithXP;
-    }
-
     private void UpdateProgressText(MissionRuntime missionRuntime)
     {
         progressText.text = missionRuntime.ProgressText;
