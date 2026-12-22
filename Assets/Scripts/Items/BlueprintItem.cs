@@ -4,7 +4,7 @@ using UnityEngine;
 public class BlueprintItem : ScriptableObject
 {
     [SerializeField] private string blueprintName;
-    [SerializeField] private Rarities Rarity;
+    [SerializeField] private Rarities currentRarity;
     [SerializeField] private int studyCost;
     private CurrencyType studyCurrency = CurrencyType.Coins;
     [SerializeField] private float studyTime;
@@ -20,5 +20,5 @@ public class BlueprintItem : ScriptableObject
     public CurrencyType StudyCurrency => studyCurrency;
     public float StudyTime => studyTime;
     public string BlueprintName => blueprintName;
-    public Rarities CurrentRarity => Rarity;
+    public Rarities CurrentRarity => currentRarity;
 }

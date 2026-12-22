@@ -12,4 +12,25 @@ public static class RaritySystem
             _ => ColorCategory.PrimitiveColor
         };
     }
+
+    public static bool IsRaritySufficient(
+    Rarities currentRarity,
+    Rarities requiredRarity)
+    {
+        return GetRarityRank(currentRarity) >=
+               GetRarityRank(requiredRarity);
+    }
+
+    private static int GetRarityRank(Rarities rarity)
+    {
+        return rarity switch
+        {
+            Rarities.Primitive => 0,
+            Rarities.Developed => 1,
+            Rarities.Industrial => 2,
+            Rarities.Modern => 3,
+            Rarities.Futuristic => 4,
+            _ => -1
+        };
+    }
 }
