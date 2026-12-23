@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: BlueprintBuildingTier3
   m_EditorClassIdentifier: 
   blueprintName: Industrial blueprint
-  Rarity: 2
+  currentRarity: 2
   studyCost: 70
   studyTime: 0
-  type: 4
-  mainIcon: {fileID: 21300000, guid: 74b9e951d694cec41821cd777153a9d8, type: 3}
+  currencyType: 4
+  currencyCategory: 1
+  buildShopCategory: 0

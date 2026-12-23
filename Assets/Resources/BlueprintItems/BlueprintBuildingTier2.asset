@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: BlueprintBuildingTier2
   m_EditorClassIdentifier: 
   blueprintName: Developed blueprint
-  Rarity: 1
+  currentRarity: 1
   studyCost: 50
   studyTime: 0
-  type: 3
-  mainIcon: {fileID: 21300000, guid: 8380ed0c48c795042a1f1a93ba61281c, type: 3}
+  currencyType: 3
+  currencyCategory: 1
+  buildShopCategory: 0

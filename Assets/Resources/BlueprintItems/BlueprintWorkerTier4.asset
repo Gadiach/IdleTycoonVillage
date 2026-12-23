@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: BlueprintWorkerTier4
   m_EditorClassIdentifier: 
   blueprintName: Modern blueprint
-  Rarity: 3
+  currentRarity: 3
   studyCost: 90
   studyTime: 0
-  type: 10
-  category: 1
+  currencyType: 10
+  currencyCategory: 2
+  buildShopCategory: 1

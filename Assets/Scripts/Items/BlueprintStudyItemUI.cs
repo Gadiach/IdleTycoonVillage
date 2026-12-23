@@ -11,19 +11,41 @@ public class BlueprintStudyItemUI : MonoBehaviour
 
     [Header("Study Button")]
     [SerializeField] private Button studyButton;
-    [SerializeField] private Image studyImage;
-    [SerializeField] private Image priceCurrencyImage;
-    [SerializeField] private TextMeshProUGUI priceText;
+    [SerializeField] private Sprite activeBtn;
+    [SerializeField] private Sprite inactiveBtn;
 
-    [Header("Button Sprites")]
-    [SerializeField] private Sprite activeButtonSprite;
-    [SerializeField] private Sprite inactiveButtonSprite;
+    [Header("Study Image")]
+    [SerializeField] private Image studyImage;
+    [SerializeField] private Sprite studyIconActive;
+    [SerializeField] private Sprite studyIconInactive;
+
+    [Header("Add Coins Button")]
+    [SerializeField] private Button addCoinBtn;
+    [SerializeField] private Image addCoinIcon;
+    [SerializeField] private GameObject notEnoughMoneyCross;
+    [SerializeField] private TextMeshProUGUI priceText;
+    [SerializeField] private CurrencyCategory studyCurrencyIconCategory;
+
+    [Header("Not Enough Money Visuals")]
+    [SerializeField] private Color notEnoughMoneyPriceColor = Color.red;
+    [SerializeField] private float notEnoughMoneyScale = 1.2f;
 
     [Header("Databases")]
     [SerializeField] private CurrencyIconDatabase currencyIconDatabase;
     [SerializeField] private ColorDatabase colorDatabase;
 
     private BlueprintItem item;
+
+    private Vector3 originalAddCoinButtonScale;
+    private float originalPriceFontSize;
+    private Color originalPriceColor;
+
+    private void Awake()
+    {
+        originalAddCoinButtonScale = addCoinBtn.transform.localScale;
+        originalPriceFontSize = priceText.fontSize;
+        originalPriceColor = priceText.color;
+    }
 
     public void Initialize(BlueprintItem blueprintItem)
     {
@@ -40,10 +62,6 @@ public class BlueprintStudyItemUI : MonoBehaviour
     {
         blueprintImage.sprite =
             currencyIconDatabase.GetIcon(item.CurrencyCategory);
-
-        blueprintImage.color = colorDatabase.GetColor(
-            RaritySystem.GetColorCategory(item.CurrentRarity)
-        );
     }
 
     public void UpdateOwnedAmount()
@@ -74,9 +92,8 @@ public class BlueprintStudyItemUI : MonoBehaviour
     {
         priceText.text = item.StudyCost.ToString();
 
-        // StudyCurrency зараз Coins.
-        // Встанови відповідну іконку монет
-        // через CurrencyIconDatabase.
+        addCoinIcon.sprite =
+            currencyIconDatabase.GetIcon(studyCurrencyIconCategory);
     }
 
     public void UpdateStudyButtonState()
@@ -85,35 +102,62 @@ public class BlueprintStudyItemUI : MonoBehaviour
             return;
 
         BuildingData university =
-            EntityRegistry.Instance.GetBuilding(
-                BusinessType.University
-            );
+            EntityRegistry.Instance.GetBuilding(BusinessType.University);
 
-        bool canStudy = university != null &&
+        bool hasRequiredRarity = university != null &&
             RaritySystem.IsRaritySufficient(
                 university.CurrentRarity,
                 item.CurrentRarity
             );
 
+        bool hasEnoughMoney =
+            CurrencySystem.GetCurrencyAmount(item.StudyCurrency)
+            >= item.StudyCost;
+
+        bool canStudy = hasRequiredRarity && hasEnoughMoney;
+
         studyButton.interactable = canStudy;
 
-        studyButton.image.sprite = canStudy
-            ? activeButtonSprite
-            : inactiveButtonSprite;
+        Sprite buttonSprite = canStudy
+            ? activeBtn
+            : inactiveBtn;
 
-        if (studyImage != null)
-        {
-            studyImage.color = colorDatabase.GetColor(
-                canStudy
-                    ? ColorCategory.ActiveUpgradeColor
-                    : ColorCategory.InactiveUpgradeColor
-            );
-        }
+        studyButton.image.sprite = buttonSprite;
+
+        studyImage.sprite = canStudy
+            ? studyIconActive
+            : studyIconInactive;
+
+        blueprintImage.color = colorDatabase.GetColor(
+            hasRequiredRarity
+                ? RaritySystem.GetColorCategory(item.CurrentRarity)
+                : ColorCategory.InactiveUpgradeColor
+        );
+
+        UpdateMoneyVisuals(hasRequiredRarity && !hasEnoughMoney);
+    }
+
+    private void UpdateMoneyVisuals(bool notEnoughMoney)
+    {
+        notEnoughMoneyCross.SetActive(notEnoughMoney);
+
+        addCoinBtn.transform.localScale = notEnoughMoney
+            ? originalAddCoinButtonScale * notEnoughMoneyScale
+            : originalAddCoinButtonScale;
+
+        priceText.fontSize = notEnoughMoney
+            ? originalPriceFontSize * notEnoughMoneyScale
+            : originalPriceFontSize;
+
+        priceText.color = notEnoughMoney
+            ? notEnoughMoneyPriceColor
+            : originalPriceColor;
     }
 
     public bool IsUsingCurrency(CurrencyType currencyType)
     {
         return item != null &&
-               item.CurrencyType == currencyType;
+               (item.CurrencyType == currencyType ||
+                item.StudyCurrency == currencyType);
     }
 }

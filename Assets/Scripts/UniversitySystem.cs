@@ -7,14 +7,13 @@ public class UniversitySystem : MonoBehaviour
 
     private BuildingProductionController activeProduction;
 
-    [SerializeField] private UniversityUI universityUI;
-
     private const string BlueprintItemsPath = "BlueprintItems";
 
-    private Dictionary<BuildShopCategory, List<BlueprintItem>> blueprintItems = new(capacity: 2);
+    private readonly Dictionary<BuildShopCategory, List<BlueprintItem>>
+        blueprintItems = new(capacity: 2);
 
-    public bool IsStudyInProgress => activeProduction != null && activeProduction.HasActiveStudy;
-
+    public bool IsStudyInProgress =>
+        activeProduction != null && activeProduction.HasActiveStudy;
 
     private void Awake()
     {
@@ -25,53 +24,35 @@ public class UniversitySystem : MonoBehaviour
         }
 
         Instance = this;
-    }
 
-    private void Start()
-    {
         InitializeCategories();
-
         Load();
-
-        universityUI.CreateAndInitializeBlueprintItems(blueprintItems);
-    }
-
-    private void OnEnable()
-    {
-        EventManager.Instance.AddListener<CurrencyAddedEvent>(OnCurrencyAdded);
-        EventManager.Instance.AddListener<CurrencySpentEvent>(OnCurrencySpent);
-    }
-
-    private void OnDisable()
-    {
-        if (EventManager.Instance == null)
-            return;
-
-        EventManager.Instance.RemoveListener<CurrencyAddedEvent>(OnCurrencyAdded);
-        EventManager.Instance.RemoveListener<CurrencySpentEvent>(OnCurrencySpent);
     }
 
     private void InitializeCategories()
     {
-        foreach (BuildShopCategory category in System.Enum.GetValues(typeof(BuildShopCategory)))
+        foreach (BuildShopCategory category in
+                 System.Enum.GetValues(typeof(BuildShopCategory)))
         {
-            blueprintItems.Add(category, new List<BlueprintItem>());
+            blueprintItems[category] = new List<BlueprintItem>();
         }
     }
 
     private void Load()
     {
-        BlueprintItem[] items = Resources.LoadAll<BlueprintItem>(BlueprintItemsPath);
+        BlueprintItem[] items =
+            Resources.LoadAll<BlueprintItem>(BlueprintItemsPath);
 
-        foreach (var item in items)
+        foreach (BlueprintItem item in items)
         {
             blueprintItems[item.BuildShopCategory].Add(item);
         }
     }
 
-    public void FinishStudy()
+    public IReadOnlyList<BlueprintItem> GetBlueprintItems(
+        BuildShopCategory category)
     {
-        UniversityUI.Instance.RefreshStudyButtons();
+        return blueprintItems[category];
     }
 
     public void RegisterProduction(BuildingProductionController production)
@@ -92,16 +73,15 @@ public class UniversitySystem : MonoBehaviour
 
         activeProduction.StartStudy(item);
 
-        UniversityUI.Instance.RefreshStudyButtons();
+        EventManager.Instance.QueueEvent(
+            new BlueprintStudyStateChangedEvent()
+        );
     }
 
-    private void OnCurrencyAdded(CurrencyAddedEvent info)
+    public void FinishStudy()
     {
-        UniversityUI.Instance.UpdateUI(info.CurrencyType);
-    }
-
-    private void OnCurrencySpent(CurrencySpentEvent info)
-    {
-        UniversityUI.Instance.UpdateUI(info.CurrencyType);
+        EventManager.Instance.QueueEvent(
+            new BlueprintStudyStateChangedEvent()
+        );
     }
 }

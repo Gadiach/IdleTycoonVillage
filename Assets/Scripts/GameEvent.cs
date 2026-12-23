@@ -65,6 +65,10 @@ public class ExperienceLimitReachedEvent : GameEvent
     }
 }
 
+public class BlueprintStudyStateChangedEvent : GameEvent
+{
+}
+
 public class ExperienceRewardClaimedEvent : GameEvent
 {
     public ExperienceType ExperienceType { get; }
@@ -291,6 +295,16 @@ public class BuildingRarityChangedEvent : GameEvent
     public BuildingRarityChangedEvent(BuildingData building)
     {
         Building = building;
+    }
+}
+
+public class OpenBlueprintStudyPanelEvent : GameEvent
+{
+    public BuildShopCategory Category { get; }
+
+    public OpenBlueprintStudyPanelEvent(BuildShopCategory category)
+    {
+        Category = category;
     }
 }
 

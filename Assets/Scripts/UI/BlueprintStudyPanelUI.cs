@@ -3,15 +3,56 @@ using UnityEngine;
 
 public class BlueprintStudyPanelUI : MonoBehaviour
 {
-    [Header("References")]
-    [SerializeField] private BlueprintStudyItemUI blueprintStudyItemPrefab;
+    [Header("Panel")]
+    [SerializeField] private GameObject panel;
     [SerializeField] private Transform BPItemsContainer;
+
+    [Header("Blueprints")]
+    [SerializeField] private BlueprintStudyItemUI blueprintStudyItemPrefab;
 
     private readonly List<BlueprintStudyItemUI> spawnedItems = new();
 
-    public void Initialize(List<BlueprintItem> items)
+    private void Awake()
+    {
+        panel.SetActive(false);
+    }
+
+    private void OnEnable()
+    {
+        EventManager.Instance.AddListener<OpenBlueprintStudyPanelEvent>(
+            OnOpenPanel
+        );
+
+        EventManager.Instance.AddListener<CurrencyChangedEvent>(
+            OnCurrencyChanged
+        );
+    }
+
+    private void OnDisable()
+    {
+        if (EventManager.Instance == null)
+            return;
+
+        EventManager.Instance.RemoveListener<OpenBlueprintStudyPanelEvent>(
+            OnOpenPanel
+        );
+
+        EventManager.Instance.RemoveListener<CurrencyChangedEvent>(
+            OnCurrencyChanged
+        );
+    }
+
+    private void OnOpenPanel(OpenBlueprintStudyPanelEvent eventData)
+    {
+        CreateItems(eventData.Category);
+        panel.SetActive(true);
+    }
+
+    private void CreateItems(BuildShopCategory category)
     {
         ClearItems();
+
+        var items = UniversitySystem.Instance.GetBlueprintItems(category);
 
         foreach (BlueprintItem item in items)
         {
@@ -25,6 +66,15 @@ public class BlueprintStudyPanelUI : MonoBehaviour
         }
     }
 
+    private void OnCurrencyChanged(CurrencyChangedEvent eventData)
+    {
+        foreach (BlueprintStudyItemUI itemUI in spawnedItems)
+        {
+            if (itemUI.IsUsingCurrency(eventData.CurrencyType))
+                itemUI.UpdateOwnedAmount();
+        }
+    }
+
     public void RefreshItems()
     {
         foreach (BlueprintStudyItemUI itemUI in spawnedItems)
@@ -34,13 +84,9 @@ public class BlueprintStudyPanelUI : MonoBehaviour
         }
     }
 
-    public void UpdateCurrency(CurrencyType currencyType)
+    public void ClosePanel()
     {
-        foreach (BlueprintStudyItemUI itemUI in spawnedItems)
-        {
-            if (itemUI.IsUsingCurrency(currencyType))
-                itemUI.UpdateOwnedAmount();
-        }
+        panel.SetActive(false);
     }
 
     private void ClearItems()

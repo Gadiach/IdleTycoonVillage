@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: BlueprintWorkerTier5
   m_EditorClassIdentifier: 
   blueprintName: Futuristic blueprint
-  Rarity: 4
+  currentRarity: 4
   studyCost: 100
   studyTime: 0
-  type: 11
-  category: 1
+  currencyType: 11
+  currencyCategory: 2
+  buildShopCategory: 1

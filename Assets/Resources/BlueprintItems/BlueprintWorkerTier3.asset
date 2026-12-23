@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: BlueprintWorkerTier3
   m_EditorClassIdentifier: 
   blueprintName: Industrial blueprint
-  Rarity: 2
+  currentRarity: 2
   studyCost: 70
   studyTime: 0
-  type: 9
-  category: 1
+  currencyType: 9
+  currencyCategory: 2
+  buildShopCategory: 1

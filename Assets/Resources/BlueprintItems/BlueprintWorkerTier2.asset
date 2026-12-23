@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: BlueprintWorkerTier2
   m_EditorClassIdentifier: 
   blueprintName: Developed blueprint
-  Rarity: 1
+  currentRarity: 1
   studyCost: 50
   studyTime: 0
-  type: 8
-  category: 1
+  currencyType: 8
+  currencyCategory: 2
+  buildShopCategory: 1

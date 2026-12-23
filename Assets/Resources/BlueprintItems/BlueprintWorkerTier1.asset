@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: BlueprintWorkerTier1
   m_EditorClassIdentifier: 
   blueprintName: Primitive blueprint
-  Rarity: 0
+  currentRarity: 0
   studyCost: 30
   studyTime: 15
-  type: 7
-  category: 1
+  currencyType: 7
+  currencyCategory: 2
+  buildShopCategory: 1
