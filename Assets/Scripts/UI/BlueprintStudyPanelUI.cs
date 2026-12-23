@@ -70,8 +70,11 @@ public class BlueprintStudyPanelUI : MonoBehaviour
     {
         foreach (BlueprintStudyItemUI itemUI in spawnedItems)
         {
-            if (itemUI.IsUsingCurrency(eventData.CurrencyType))
-                itemUI.UpdateOwnedAmount();
+            if (itemUI != null &&
+                itemUI.IsUsingCurrency(eventData.CurrencyType))
+            {
+                itemUI.RefreshUI();
+            }
         }
     }
 
@@ -79,8 +82,10 @@ public class BlueprintStudyPanelUI : MonoBehaviour
     {
         foreach (BlueprintStudyItemUI itemUI in spawnedItems)
         {
-            itemUI.UpdateOwnedAmount();
-            itemUI.UpdateStudyButtonState();
+            if (itemUI != null)
+            {
+                itemUI.RefreshUI();
+            }
         }
     }
 

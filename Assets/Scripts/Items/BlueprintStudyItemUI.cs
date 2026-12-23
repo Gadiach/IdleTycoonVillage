@@ -4,31 +4,26 @@ using UnityEngine.UI;
 
 public class BlueprintStudyItemUI : MonoBehaviour
 {
-    [Header("Blueprint")]
-    [SerializeField] private Image blueprintImage;
-    [SerializeField] private TextMeshProUGUI ownedAmountText;
-    [SerializeField] private TextMeshProUGUI productionTimeText;
+    [SerializeField] private Image BPImage;
+    [SerializeField] private TextMeshProUGUI ownedNumberTxt;
+    [SerializeField] private TextMeshProUGUI productionTimeTxt;
 
     [Header("Study Button")]
-    [SerializeField] private Button studyButton;
-    [SerializeField] private Sprite activeBtn;
-    [SerializeField] private Sprite inactiveBtn;
+    [SerializeField] private Button studyBPButton;
+    [SerializeField] private Sprite studyButtonActive;
+    [SerializeField] private Sprite studyButtonInactive;
 
     [Header("Study Image")]
     [SerializeField] private Image studyImage;
     [SerializeField] private Sprite studyIconActive;
     [SerializeField] private Sprite studyIconInactive;
 
-    [Header("Add Coins Button")]
-    [SerializeField] private Button addCoinBtn;
-    [SerializeField] private Image addCoinIcon;
-    [SerializeField] private GameObject notEnoughMoneyCross;
-    [SerializeField] private TextMeshProUGUI priceText;
-    [SerializeField] private CurrencyCategory studyCurrencyIconCategory;
+    [Header("Study Price")]
+    [SerializeField] private TextMeshProUGUI priceTxt;
 
-    [Header("Not Enough Money Visuals")]
-    [SerializeField] private Color notEnoughMoneyPriceColor = Color.red;
-    [SerializeField] private float notEnoughMoneyScale = 1.2f;
+    [Header("Add Currency Button")]
+    [SerializeField] private Button addCurrencyBtn;
+    [SerializeField] private GameObject plusImage;
 
     [Header("Databases")]
     [SerializeField] private CurrencyIconDatabase currencyIconDatabase;
@@ -36,67 +31,26 @@ public class BlueprintStudyItemUI : MonoBehaviour
 
     private BlueprintItem item;
 
-    private Vector3 originalAddCoinButtonScale;
-    private float originalPriceFontSize;
-    private Color originalPriceColor;
-
-    private void Awake()
-    {
-        originalAddCoinButtonScale = addCoinBtn.transform.localScale;
-        originalPriceFontSize = priceText.fontSize;
-        originalPriceColor = priceText.color;
-    }
-
     public void Initialize(BlueprintItem blueprintItem)
     {
         item = blueprintItem;
 
-        InitializeIcon();
-        UpdateOwnedAmount();
-        UpdateStudyTime();
-        UpdateStudyPrice();
-        UpdateStudyButtonState();
+        InitializeBPImage();
+        InitializeProductionTimeTxt();
+        SetStudyPrice();
+
+        RefreshUI();
     }
 
-    private void InitializeIcon()
-    {
-        blueprintImage.sprite =
-            currencyIconDatabase.GetIcon(item.CurrencyCategory);
-    }
-
-    public void UpdateOwnedAmount()
+    public void OnStudyButtonClicked()
     {
         if (item == null)
             return;
 
-        int amount = CurrencySystem.GetCurrencyAmount(
-            item.CurrencyType
-        );
-
-        ownedAmountText.text = amount.ToString();
+        UniversitySystem.Instance.StartStudy(item);
     }
 
-    private void UpdateStudyTime()
-    {
-        float seconds = item.StudyTime;
-
-        if (seconds >= 3600)
-            productionTimeText.text = $"{seconds / 3600:0.#}h";
-        else if (seconds >= 60)
-            productionTimeText.text = $"{seconds / 60:0.#}m";
-        else
-            productionTimeText.text = $"{seconds:0.#}s";
-    }
-
-    private void UpdateStudyPrice()
-    {
-        priceText.text = item.StudyCost.ToString();
-
-        addCoinIcon.sprite =
-            currencyIconDatabase.GetIcon(studyCurrencyIconCategory);
-    }
-
-    public void UpdateStudyButtonState()
+    public void RefreshUI()
     {
         if (item == null)
             return;
@@ -104,54 +58,14 @@ public class BlueprintStudyItemUI : MonoBehaviour
         BuildingData university =
             EntityRegistry.Instance.GetBuilding(BusinessType.University);
 
-        bool hasRequiredRarity = university != null &&
-            RaritySystem.IsRaritySufficient(
-                university.CurrentRarity,
-                item.CurrentRarity
-            );
+        InitializeOwnedNumberTxt();
+        ColorBPImage(university);
 
-        bool hasEnoughMoney =
-            CurrencySystem.GetCurrencyAmount(item.StudyCurrency)
-            >= item.StudyCost;
+        SetStudyBPButtonAndImage(university);
 
-        bool canStudy = hasRequiredRarity && hasEnoughMoney;
-
-        studyButton.interactable = canStudy;
-
-        Sprite buttonSprite = canStudy
-            ? activeBtn
-            : inactiveBtn;
-
-        studyButton.image.sprite = buttonSprite;
-
-        studyImage.sprite = canStudy
-            ? studyIconActive
-            : studyIconInactive;
-
-        blueprintImage.color = colorDatabase.GetColor(
-            hasRequiredRarity
-                ? RaritySystem.GetColorCategory(item.CurrentRarity)
-                : ColorCategory.InactiveUpgradeColor
-        );
-
-        UpdateMoneyVisuals(hasRequiredRarity && !hasEnoughMoney);
-    }
-
-    private void UpdateMoneyVisuals(bool notEnoughMoney)
-    {
-        notEnoughMoneyCross.SetActive(notEnoughMoney);
-
-        addCoinBtn.transform.localScale = notEnoughMoney
-            ? originalAddCoinButtonScale * notEnoughMoneyScale
-            : originalAddCoinButtonScale;
-
-        priceText.fontSize = notEnoughMoney
-            ? originalPriceFontSize * notEnoughMoneyScale
-            : originalPriceFontSize;
-
-        priceText.color = notEnoughMoney
-            ? notEnoughMoneyPriceColor
-            : originalPriceColor;
+        ColorStudyPrice();
+        SetAddCurrencyBtn();
+        SetPlusIcon();
     }
 
     public bool IsUsingCurrency(CurrencyType currencyType)
@@ -159,5 +73,100 @@ public class BlueprintStudyItemUI : MonoBehaviour
         return item != null &&
                (item.CurrencyType == currencyType ||
                 item.StudyCurrency == currencyType);
+    }
+
+    private void InitializeBPImage()
+    {
+        BPImage.sprite =
+            currencyIconDatabase.GetIcon(item.CurrencyCategory);
+    }
+
+    private void ColorBPImage(BuildingData university)
+    {
+        bool hasRequiredRarity = IsCorrectRarity(university);
+
+        BPImage.color = colorDatabase.GetColor(
+            hasRequiredRarity
+                ? RaritySystem.GetColorCategory(item.CurrentRarity)
+                : ColorCategory.InactiveUpgradeColor
+        );
+    }
+
+    private void InitializeOwnedNumberTxt()
+    {
+        int amount =
+            CurrencySystem.GetCurrencyAmount(item.CurrencyType);
+
+        ownedNumberTxt.text = amount.ToString();
+    }
+
+    private void InitializeProductionTimeTxt()
+    {
+        float seconds = item.StudyTime;
+
+        if (seconds >= 3600)
+            productionTimeTxt.text = $"{seconds / 3600:0.#}h";
+        else if (seconds >= 60)
+            productionTimeTxt.text = $"{seconds / 60:0.#}m";
+        else
+            productionTimeTxt.text = $"{seconds:0.#}s";
+    }
+
+    private void SetStudyPrice()
+    {
+        priceTxt.text = item.StudyCost.ToString();
+    }
+
+    private void ColorStudyPrice()
+    {
+        priceTxt.color = IsEnoughMoneyForStudy()
+            ? Color.white
+            : Color.red;
+    }
+
+    private void SetStudyBPButtonAndImage(BuildingData university)
+    {
+        bool canStudy =
+            IsEnoughMoneyForStudy() && IsCorrectRarity(university);
+
+        studyBPButton.interactable = canStudy;
+
+        if (canStudy)
+        {
+            studyBPButton.image.sprite = studyButtonActive;
+            studyImage.sprite = studyIconActive;
+        }
+        else
+        {
+            studyBPButton.image.sprite = studyButtonInactive;
+            studyImage.sprite = studyIconInactive;
+        }
+    }
+
+    private void SetAddCurrencyBtn()
+    {
+        addCurrencyBtn.interactable = !IsEnoughMoneyForStudy();
+    }
+
+    private void SetPlusIcon()
+    {
+        plusImage.SetActive(!IsEnoughMoneyForStudy());
+    }
+
+    private bool IsCorrectRarity(BuildingData university)
+    {
+        if (university == null)
+            return false;
+
+        return RaritySystem.IsRaritySufficient(
+            university.CurrentRarity,
+            item.CurrentRarity
+        );
+    }
+
+    private bool IsEnoughMoneyForStudy()
+    {
+        return CurrencySystem.GetCurrencyAmount(item.StudyCurrency)
+               >= item.StudyCost;
     }
 }

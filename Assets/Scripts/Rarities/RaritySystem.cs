@@ -17,8 +17,7 @@ public static class RaritySystem
     Rarities currentRarity,
     Rarities requiredRarity)
     {
-        return GetRarityRank(currentRarity) >=
-               GetRarityRank(requiredRarity);
+        return GetRarityRank(currentRarity) >= GetRarityRank(requiredRarity);
     }
 
     private static int GetRarityRank(Rarities rarity)
