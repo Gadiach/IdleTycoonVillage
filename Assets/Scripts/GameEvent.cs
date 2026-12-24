@@ -15,6 +15,10 @@ public class CurrencyAddedEvent : GameEvent
     }
 }
 
+public class OnAddCurrencyBtnClickedEvent : GameEvent
+{
+}
+
 public class CurrencyVFXIconArrivedEvent : GameEvent
 {
     public CurrencyType CurrencyType { get; }
@@ -110,6 +114,20 @@ public class MissionListChangedEvent : GameEvent
     public MissionListChangedEvent(List<MissionRuntime> missions)
     {
         Missions = missions;
+    }
+}
+
+public class BlueprintRewardClaimedEvent : GameEvent
+{
+    public BlueprintItem Blueprint { get; }
+    public Transform SourceTransform { get; }
+
+    public BlueprintRewardClaimedEvent(
+        BlueprintItem blueprint,
+        Transform sourceTransform)
+    {
+        Blueprint = blueprint;
+        SourceTransform = sourceTransform;
     }
 }
 

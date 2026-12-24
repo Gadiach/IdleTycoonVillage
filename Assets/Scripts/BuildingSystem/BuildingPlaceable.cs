@@ -177,6 +177,12 @@ public class BuildingPlaceable : MonoBehaviour, IPlaceable
 
                 CurrencySystem.Instance.SpendCurrency(CurrencyType.Coins, objectPrice);
                 EntityRegistry.Instance.AddBuilding(buildingData);
+
+                if (buildingData.BusinessType == BusinessType.University)
+                {
+                    UniversitySystem.Instance.RegisterProduction(productionController);
+                }
+
                 EventManager.Instance.QueueEvent(new BuildingPlacedEvent(buildingData));
             }
             else

@@ -22,6 +22,16 @@ public class CurrencyShopSystem : MonoBehaviour
         InitializeSingleton();
     }
 
+    private void OnEnable()
+    {
+        EventManager.Instance.AddListener<OnAddCurrencyBtnClickedEvent>(OnAddCurrencyBtnClicked);
+    }
+
+    private void OnDisable()
+    {
+        EventManager.Instance.RemoveListener<OnAddCurrencyBtnClickedEvent>(OnAddCurrencyBtnClicked);
+    }
+
     private void InitializeSingleton()
     {
         if (Instance != null && Instance != this)
@@ -111,6 +121,11 @@ public class CurrencyShopSystem : MonoBehaviour
             return;
 
         OpenRewardedAd(item, sourcePosition);
+    }
+
+    private void OnAddCurrencyBtnClicked(OnAddCurrencyBtnClickedEvent eventData)
+    {
+        OpenGoldTab();
     }
 
     private void OpenRewardedAd(CurrencyShopItem item, Vector3 sourcePosition)

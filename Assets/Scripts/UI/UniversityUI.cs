@@ -66,6 +66,8 @@ public class UniversityUI : MonoBehaviour
 
         EventManager.Instance.AddListener<BuildingRarityChangedEvent>(
             OnBuildingRarityChanged);
+
+        EventManager.Instance.AddListener<CurrencyShopOpenedEvent>(OnCurrencyShopOpened);
     }
 
     private void OnDisable()
@@ -81,6 +83,8 @@ public class UniversityUI : MonoBehaviour
 
         EventManager.Instance.RemoveListener<BuildingRarityChangedEvent>(
             OnBuildingRarityChanged);
+
+        EventManager.Instance.RemoveListener<CurrencyShopOpenedEvent>(OnCurrencyShopOpened);
     }
 
     private void UpdateExperienceBars()
@@ -103,6 +107,11 @@ public class UniversityUI : MonoBehaviour
         {
             workerExperienceBar.SetProgress(0f, false);
         }
+    }
+
+    private void OnCurrencyShopOpened(CurrencyShopOpenedEvent eventData)
+    {
+        CloseUniversityPanel();
     }
 
     private void UpdateBuildingExperienceBar(BuildingData university)

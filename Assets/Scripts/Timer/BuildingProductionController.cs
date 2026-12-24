@@ -52,11 +52,6 @@ public class BuildingProductionController : MonoBehaviour
 
         timer.TimerFinishedEvent.AddListener(OnTimerFinished);
 
-        if (!buildingData.StartProductionOnPlace)       
-        {
-            UniversitySystem.Instance.RegisterProduction(this);
-        }
-
         if (buildingData.Placeable != null && buildingData.Placeable.HasWorker())
         {
             workerData = buildingData.Placeable.GetAssignedWorker();
@@ -70,12 +65,52 @@ public class BuildingProductionController : MonoBehaviour
 
     public void CollectReward()
     {
+        if (IsUniversity)
+        {
+            CollectBlueprintReward();
+            return;
+        }
+
+        CollectBusinessReward();
+    }
+
+    private void CollectBlueprintReward()
+    {
+        if (currentBlueprint == null)
+            return;
+
+        EventManager.Instance.QueueEvent(
+    new BlueprintRewardClaimedEvent(
+        currentBlueprint,
+        rewardIconImage.rectTransform
+    )
+);
+
+        CurrencySystem.Instance.AddCurrency(
+            currentBlueprint.CurrencyType, 1
+        );
+
+        ClearCurrentBlueprint();
+
+        UniversitySystem.Instance.FinishStudy();
+
+        HideReward();
+    }
+
+    private void CollectBusinessReward()
+    {
+        buildingData.CollectIncome();
+
+        EventManager.Instance.QueueEvent(
+            new BuildingIncomeCollectedEvent(rewardObject.transform.position)
+        );
+
         SetIncomeButton(false);
 
         if (!isBusinessAutomated)
         {
             StartProduction();
-        }  
+        }
     }
 
     public void HideReward()
@@ -105,8 +140,7 @@ public class BuildingProductionController : MonoBehaviour
 
     private void UpdateRewardIcon(BlueprintItem item)
     {
-        rewardIconImage.sprite =
-            currencyIconDatabase.GetIcon(item.CurrencyCategory);
+        rewardIconImage.sprite = currencyIconDatabase.GetIcon(item.CurrencyCategory);
 
         rewardIconImage.color = colorDatabase.GetColor(
             RaritySystem.GetColorCategory(item.CurrentRarity)
@@ -158,8 +192,15 @@ public class BuildingProductionController : MonoBehaviour
 
     public void StartStudy(BlueprintItem item)
     {
+        Debug.Log($"Starting blueprint study: {item.BlueprintName}");
+
         if (!CurrencySystem.Instance.SpendCurrency(item.StudyCurrency, item.StudyCost))
+        {
+            Debug.LogWarning("Not enough currency to start study!");
             return;
+        }
+
+        Debug.Log("Currency spent successfully!");
 
         StartResearch(item);
     }

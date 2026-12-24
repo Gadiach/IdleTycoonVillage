@@ -12,8 +12,7 @@ public class UniversitySystem : MonoBehaviour
     private readonly Dictionary<BuildShopCategory, List<BlueprintItem>>
         blueprintItems = new(capacity: 2);
 
-    public bool IsStudyInProgress =>
-        activeProduction != null && activeProduction.HasActiveStudy;
+    public bool IsStudyInProgress => activeProduction != null && activeProduction.HasActiveStudy;
 
     private void Awake()
     {
@@ -62,11 +61,15 @@ public class UniversitySystem : MonoBehaviour
 
     public void StartStudy(BlueprintItem item)
     {
+        Debug.Log("Study Button Clicked!");
+
         if (activeProduction == null)
         {
-            Debug.LogWarning("No active university production!");
+            Debug.Log("No active university production!");
             return;
         }
+
+        Debug.Log("StartStudy");
 
         if (IsStudyInProgress)
             return;

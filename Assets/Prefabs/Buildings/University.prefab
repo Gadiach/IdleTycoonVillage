@@ -1017,7 +1017,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   timer: {fileID: 8706903682574910408}
   timerUI: {fileID: 5449429290865376071}
-  rewardIconImage: {fileID: 0}
+  rewardIconImage: {fileID: 8418100771376897408}
   rewardObject: {fileID: 1837367204515019154}
   colorDatabase: {fileID: 11400000, guid: 9609f98199755e44e863f7050b68617b, type: 2}
   currentBlueprint: {fileID: 0}
@@ -1597,7 +1597,7 @@ GameObject:
   - component: {fileID: 6329339456116668288}
   - component: {fileID: 8418100771376897408}
   m_Layer: 6
-  m_Name: CoinImg
+  m_Name: RewardImage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

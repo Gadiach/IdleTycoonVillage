@@ -55,17 +55,16 @@ public class BlueprintStudyItemUI : MonoBehaviour
         if (item == null)
             return;
 
-        BuildingData university =
-            EntityRegistry.Instance.GetBuilding(BusinessType.University);
+        BuildingData university = EntityRegistry.Instance.GetBuilding(BusinessType.University);
 
         InitializeOwnedNumberTxt();
         ColorBPImage(university);
 
         SetStudyBPButtonAndImage(university);
 
-        ColorStudyPrice();
-        SetAddCurrencyBtn();
-        SetPlusIcon();
+        ColorStudyPrice(university);
+        SetAddCurrencyBtn(university);
+        SetPlusIcon(university);
     }
 
     public bool IsUsingCurrency(CurrencyType currencyType)
@@ -94,8 +93,7 @@ public class BlueprintStudyItemUI : MonoBehaviour
 
     private void InitializeOwnedNumberTxt()
     {
-        int amount =
-            CurrencySystem.GetCurrencyAmount(item.CurrencyType);
+        int amount = CurrencySystem.GetCurrencyAmount(item.CurrencyType);
 
         ownedNumberTxt.text = amount.ToString();
     }
@@ -117,11 +115,20 @@ public class BlueprintStudyItemUI : MonoBehaviour
         priceTxt.text = item.StudyCost.ToString();
     }
 
-    private void ColorStudyPrice()
+    private void ColorStudyPrice(BuildingData university)
     {
-        priceTxt.color = IsEnoughMoneyForStudy()
-            ? Color.white
-            : Color.red;
+        if (!IsCorrectRarity(university))
+        {
+            priceTxt.color = colorDatabase.GetColor(ColorCategory.InactiveUpgradeColor);
+        }
+        else if (!IsEnoughMoneyForStudy())
+        {
+            priceTxt.color = Color.red;
+        }
+        else
+        {
+            priceTxt.color = Color.white;
+        }
     }
 
     private void SetStudyBPButtonAndImage(BuildingData university)
@@ -143,14 +150,21 @@ public class BlueprintStudyItemUI : MonoBehaviour
         }
     }
 
-    private void SetAddCurrencyBtn()
+    public void OnAddCurrencyBtnClicked()
     {
-        addCurrencyBtn.interactable = !IsEnoughMoneyForStudy();
+        EventManager.Instance.QueueEvent(
+            new OnAddCurrencyBtnClickedEvent()
+        );
     }
 
-    private void SetPlusIcon()
+    private void SetAddCurrencyBtn(BuildingData university)
     {
-        plusImage.SetActive(!IsEnoughMoneyForStudy());
+        addCurrencyBtn.interactable = IsCorrectRarity(university) && !IsEnoughMoneyForStudy();
+    }
+
+    private void SetPlusIcon(BuildingData university)
+    {
+        plusImage.SetActive(IsCorrectRarity(university) && !IsEnoughMoneyForStudy());
     }
 
     private bool IsCorrectRarity(BuildingData university)

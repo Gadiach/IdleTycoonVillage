@@ -25,6 +25,7 @@ public class CurrencyVFXSystem : MonoBehaviour
     {
         EventManager.Instance.AddListener<MissionRewardClaimedEvent>(OnMissionRewardClaimed);
         EventManager.Instance.AddListener<CurrencyShopRewardClaimedEvent>(OnCurrencyShopRewardClaimed);
+        EventManager.Instance.AddListener<BlueprintRewardClaimedEvent>(OnBlueprintRewardClaimed);
     }
 
     private void OnDisable()
@@ -34,6 +35,7 @@ public class CurrencyVFXSystem : MonoBehaviour
 
         EventManager.Instance.RemoveListener<MissionRewardClaimedEvent>(OnMissionRewardClaimed);
         EventManager.Instance.RemoveListener<CurrencyShopRewardClaimedEvent>(OnCurrencyShopRewardClaimed);
+        EventManager.Instance.RemoveListener<BlueprintRewardClaimedEvent>(OnBlueprintRewardClaimed);
     }
 
     private void Awake()
@@ -93,6 +95,46 @@ public class CurrencyVFXSystem : MonoBehaviour
             currencyType,
             amount,
             iconCount
+        );
+    }
+
+    private void OnBlueprintRewardClaimed(BlueprintRewardClaimedEvent info)
+    {
+        if (info.SourceTransform == null)
+            return;
+
+        RectTransform sourceRect = info.SourceTransform as RectTransform;
+
+        Canvas sourceCanvas = sourceRect.GetComponentInParent<Canvas>();
+
+        Camera sourceCamera = sourceCanvas.worldCamera != null
+            ? sourceCanvas.worldCamera
+            : Camera.main;
+
+        Vector2 screenPosition = RectTransformUtility.WorldToScreenPoint(
+            sourceCamera,
+            sourceRect.position
+        );
+
+        Canvas targetCanvas =
+            flyingCurrencyPrefabsContainer.GetComponentInParent<Canvas>();
+
+        Camera targetCamera =
+            targetCanvas.renderMode == RenderMode.ScreenSpaceOverlay
+                ? null
+                : targetCanvas.worldCamera;
+
+        RectTransformUtility.ScreenPointToWorldPointInRectangle(
+            flyingCurrencyPrefabsContainer,
+            screenPosition,
+            targetCamera,
+            out Vector3 worldPosition
+        );
+
+        PlayCurrencyVFX(
+            info.Blueprint.CurrencyType,
+            1,
+            worldPosition
         );
     }
 
