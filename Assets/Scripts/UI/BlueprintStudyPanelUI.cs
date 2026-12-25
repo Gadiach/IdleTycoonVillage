@@ -19,7 +19,7 @@ public class BlueprintStudyPanelUI : MonoBehaviour
 
     private void OnEnable()
     {
-        EventManager.Instance.AddListener<OpenBlueprintStudyPanelEvent>(
+        EventManager.Instance.AddListener<BlueprintStudyPanelOpenedEvent>(
             OnOpenPanel
         );
         
@@ -28,6 +28,10 @@ public class BlueprintStudyPanelUI : MonoBehaviour
         EventManager.Instance.AddListener<CurrencyChangedEvent>(
             OnCurrencyChanged
         );
+
+        EventManager.Instance.AddListener<BlueprintStudyStateChangedEvent>(
+    OnBlueprintStudyStateChanged
+);
     }
 
     private void OnDisable()
@@ -35,7 +39,7 @@ public class BlueprintStudyPanelUI : MonoBehaviour
         if (EventManager.Instance == null)
             return;
 
-        EventManager.Instance.RemoveListener<OpenBlueprintStudyPanelEvent>(
+        EventManager.Instance.RemoveListener<BlueprintStudyPanelOpenedEvent>(
             OnOpenPanel
         );
 
@@ -44,9 +48,13 @@ public class BlueprintStudyPanelUI : MonoBehaviour
         EventManager.Instance.RemoveListener<CurrencyChangedEvent>(
             OnCurrencyChanged
         );
+
+        EventManager.Instance.RemoveListener<BlueprintStudyStateChangedEvent>(
+    OnBlueprintStudyStateChanged
+);
     }
 
-    private void OnOpenPanel(OpenBlueprintStudyPanelEvent eventData)
+    private void OnOpenPanel(BlueprintStudyPanelOpenedEvent eventData)
     {
         CreateItems(eventData.Category);
         panel.SetActive(true);
@@ -55,6 +63,12 @@ public class BlueprintStudyPanelUI : MonoBehaviour
     private void OnCurrencyShopOpened(CurrencyShopOpenedEvent eventData)
     {
         ClosePanel();
+    }
+
+    private void OnBlueprintStudyStateChanged(
+    BlueprintStudyStateChangedEvent eventData)
+    {
+        RefreshItems();
     }
 
     private void CreateItems(BuildShopCategory category)

@@ -9,8 +9,15 @@ public class UniversitySystem : MonoBehaviour
 
     private const string BlueprintItemsPath = "BlueprintItems";
 
+    public BlueprintItem CurrentBlueprint => activeProduction?.CurrentBlueprint;
+
     private readonly Dictionary<BuildShopCategory, List<BlueprintItem>>
         blueprintItems = new(capacity: 2);
+
+    public double StudySecondsLeft =>
+    activeProduction != null
+        ? activeProduction.StudySecondsLeft
+        : 0;
 
     public bool IsStudyInProgress => activeProduction != null && activeProduction.HasActiveStudy;
 
@@ -61,20 +68,11 @@ public class UniversitySystem : MonoBehaviour
 
     public void StartStudy(BlueprintItem item)
     {
-        Debug.Log("Study Button Clicked!");
-
-        if (activeProduction == null)
-        {
-            Debug.Log("No active university production!");
-            return;
-        }
-
-        Debug.Log("StartStudy");
-
-        if (IsStudyInProgress)
+        if (activeProduction == null || IsStudyInProgress)
             return;
 
-        activeProduction.StartStudy(item);
+        if (!activeProduction.StartStudy(item))
+            return;
 
         EventManager.Instance.QueueEvent(
             new BlueprintStudyStateChangedEvent()

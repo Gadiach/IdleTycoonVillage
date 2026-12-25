@@ -12,6 +12,8 @@ public class BuildingProductionController : MonoBehaviour
     [SerializeField] private Image rewardIconImage;
     [SerializeField] private GameObject rewardObject;
 
+    public double StudySecondsLeft => timer.secondsLeft;
+
     [SerializeField] private ColorDatabase colorDatabase;
 
     private bool IsUniversity => buildingData.BusinessType == BusinessType.University;
@@ -190,19 +192,17 @@ public class BuildingProductionController : MonoBehaviour
         }
     }
 
-    public void StartStudy(BlueprintItem item)
+    public bool StartStudy(BlueprintItem item)
     {
-        Debug.Log($"Starting blueprint study: {item.BlueprintName}");
+        if (item == null || HasActiveStudy)
+            return false;
 
-        if (!CurrencySystem.Instance.SpendCurrency(item.StudyCurrency, item.StudyCost))
-        {
-            Debug.LogWarning("Not enough currency to start study!");
-            return;
-        }
-
-        Debug.Log("Currency spent successfully!");
+        if (!CurrencySystem.Instance.SpendCurrency(
+                item.StudyCurrency, item.StudyCost))
+            return false;
 
         StartResearch(item);
+        return true;
     }
 
     public void ClearCurrentBlueprint()

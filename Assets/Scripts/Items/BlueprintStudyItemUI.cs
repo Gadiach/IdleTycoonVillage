@@ -25,6 +25,9 @@ public class BlueprintStudyItemUI : MonoBehaviour
     [SerializeField] private Button addCurrencyBtn;
     [SerializeField] private GameObject plusImage;
 
+    [Header("Colored Outline")]
+    [SerializeField] private Image coloredOutline;
+
     [Header("Databases")]
     [SerializeField] private CurrencyIconDatabase currencyIconDatabase;
     [SerializeField] private ColorDatabase colorDatabase;
@@ -35,11 +38,39 @@ public class BlueprintStudyItemUI : MonoBehaviour
     {
         item = blueprintItem;
 
-        InitializeBPImage();
-        InitializeProductionTimeTxt();
+        SetBPImage();
+        SetProductionTimeTxt();
         SetStudyPrice();
 
         RefreshUI();
+    }
+
+    private void Update()
+    {
+        if (item == null)
+            return;
+
+        if (UniversitySystem.Instance.CurrentBlueprint != item)
+            return;
+
+        UpdateStudyTimer();
+    }
+
+    private void UpdateStudyTimer()
+    {
+        int totalSeconds = Mathf.CeilToInt(
+            (float)UniversitySystem.Instance.StudySecondsLeft
+        );
+
+        totalSeconds = Mathf.Max(0, totalSeconds);
+
+        int hours = totalSeconds / 3600;
+        int minutes = (totalSeconds % 3600) / 60;
+        int seconds = totalSeconds % 60;
+
+        productionTimeTxt.text = hours > 0
+            ? $"{hours:00}:{minutes:00}:{seconds:00}"
+            : $"{minutes:00}:{seconds:00}";
     }
 
     public void OnStudyButtonClicked()
@@ -48,6 +79,8 @@ public class BlueprintStudyItemUI : MonoBehaviour
             return;
 
         UniversitySystem.Instance.StartStudy(item);
+
+
     }
 
     public void RefreshUI()
@@ -57,14 +90,25 @@ public class BlueprintStudyItemUI : MonoBehaviour
 
         BuildingData university = EntityRegistry.Instance.GetBuilding(BusinessType.University);
 
-        InitializeOwnedNumberTxt();
+        SetOwnedNumberTxt();
         ColorBPImage(university);
 
         SetStudyBPButtonAndImage(university);
 
+        SetColoredOutline();
+
         ColorStudyPrice(university);
         SetAddCurrencyBtn(university);
         SetPlusIcon(university);
+
+        if (UniversitySystem.Instance.CurrentBlueprint == item)
+        {
+            UpdateStudyTimer();
+        }
+        else
+        {
+            SetProductionTimeTxt();
+        }
     }
 
     public bool IsUsingCurrency(CurrencyType currencyType)
@@ -74,7 +118,22 @@ public class BlueprintStudyItemUI : MonoBehaviour
                 item.StudyCurrency == currencyType);
     }
 
-    private void InitializeBPImage()
+    private void SetColoredOutline()
+    {
+        bool isCurrentStudy =
+            UniversitySystem.Instance.CurrentBlueprint == item;
+
+        coloredOutline.gameObject.SetActive(isCurrentStudy);
+
+        if (!isCurrentStudy)
+            return;
+
+        coloredOutline.color = colorDatabase.GetColor(
+            RaritySystem.GetColorCategory(item.CurrentRarity)
+        );
+    }
+
+    private void SetBPImage()
     {
         BPImage.sprite =
             currencyIconDatabase.GetIcon(item.CurrencyCategory);
@@ -91,14 +150,14 @@ public class BlueprintStudyItemUI : MonoBehaviour
         );
     }
 
-    private void InitializeOwnedNumberTxt()
+    private void SetOwnedNumberTxt()
     {
         int amount = CurrencySystem.GetCurrencyAmount(item.CurrencyType);
 
         ownedNumberTxt.text = amount.ToString();
     }
 
-    private void InitializeProductionTimeTxt()
+    private void SetProductionTimeTxt()
     {
         float seconds = item.StudyTime;
 
@@ -117,9 +176,12 @@ public class BlueprintStudyItemUI : MonoBehaviour
 
     private void ColorStudyPrice(BuildingData university)
     {
-        if (!IsCorrectRarity(university))
+        if (UniversitySystem.Instance.IsStudyInProgress ||
+            !IsCorrectRarity(university))
         {
-            priceTxt.color = colorDatabase.GetColor(ColorCategory.InactiveUpgradeColor);
+            priceTxt.color = colorDatabase.GetColor(
+                ColorCategory.InactiveUpgradeColor
+            );
         }
         else if (!IsEnoughMoneyForStudy())
         {
@@ -134,20 +196,19 @@ public class BlueprintStudyItemUI : MonoBehaviour
     private void SetStudyBPButtonAndImage(BuildingData university)
     {
         bool canStudy =
-            IsEnoughMoneyForStudy() && IsCorrectRarity(university);
+            !UniversitySystem.Instance.IsStudyInProgress &&
+            IsEnoughMoneyForStudy() &&
+            IsCorrectRarity(university);
 
         studyBPButton.interactable = canStudy;
 
-        if (canStudy)
-        {
-            studyBPButton.image.sprite = studyButtonActive;
-            studyImage.sprite = studyIconActive;
-        }
-        else
-        {
-            studyBPButton.image.sprite = studyButtonInactive;
-            studyImage.sprite = studyIconInactive;
-        }
+        studyBPButton.image.sprite = canStudy
+            ? studyButtonActive
+            : studyButtonInactive;
+
+        studyImage.sprite = canStudy
+            ? studyIconActive
+            : studyIconInactive;
     }
 
     public void OnAddCurrencyBtnClicked()
@@ -159,12 +220,19 @@ public class BlueprintStudyItemUI : MonoBehaviour
 
     private void SetAddCurrencyBtn(BuildingData university)
     {
-        addCurrencyBtn.interactable = IsCorrectRarity(university) && !IsEnoughMoneyForStudy();
+        addCurrencyBtn.interactable =
+            !UniversitySystem.Instance.IsStudyInProgress &&
+            IsCorrectRarity(university) &&
+            !IsEnoughMoneyForStudy();
     }
 
     private void SetPlusIcon(BuildingData university)
     {
-        plusImage.SetActive(IsCorrectRarity(university) && !IsEnoughMoneyForStudy());
+        plusImage.SetActive(
+            !UniversitySystem.Instance.IsStudyInProgress &&
+            IsCorrectRarity(university) &&
+            !IsEnoughMoneyForStudy()
+        );
     }
 
     private bool IsCorrectRarity(BuildingData university)

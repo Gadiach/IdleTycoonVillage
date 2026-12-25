@@ -29,6 +29,9 @@ public class CurrencyShopSystem : MonoBehaviour
 
     private void OnDisable()
     {
+        if (EventManager.Instance == null)
+            return;
+
         EventManager.Instance.RemoveListener<OnAddCurrencyBtnClickedEvent>(OnAddCurrencyBtnClicked);
     }
 

@@ -316,11 +316,11 @@ public class BuildingRarityChangedEvent : GameEvent
     }
 }
 
-public class OpenBlueprintStudyPanelEvent : GameEvent
+public class BlueprintStudyPanelOpenedEvent : GameEvent
 {
     public BuildShopCategory Category { get; }
 
-    public OpenBlueprintStudyPanelEvent(BuildShopCategory category)
+    public BlueprintStudyPanelOpenedEvent(BuildShopCategory category)
     {
         Category = category;
     }

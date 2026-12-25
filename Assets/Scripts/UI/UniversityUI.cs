@@ -256,14 +256,14 @@ public class UniversityUI : MonoBehaviour
     public void OpenBuildingBlueprintStudyPanel()
     {
         EventManager.Instance.QueueEvent(
-            new OpenBlueprintStudyPanelEvent(BuildShopCategory.Buildings)
+            new BlueprintStudyPanelOpenedEvent(BuildShopCategory.Buildings)
         );
     }
 
     public void OpenWorkerBlueprintStudyPanel()
     {
         EventManager.Instance.QueueEvent(
-            new OpenBlueprintStudyPanelEvent(BuildShopCategory.Workers)
+            new BlueprintStudyPanelOpenedEvent(BuildShopCategory.Workers)
         );
     }
 
