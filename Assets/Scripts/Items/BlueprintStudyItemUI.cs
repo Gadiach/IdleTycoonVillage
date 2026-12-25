@@ -13,6 +13,10 @@ public class BlueprintStudyItemUI : MonoBehaviour
     [SerializeField] private Sprite studyButtonActive;
     [SerializeField] private Sprite studyButtonInactive;
 
+    [Header("Claim Reward")]
+    [SerializeField] private Button claimRewardBtn;
+    [SerializeField] private Image claimBtnBPImage;
+
     [Header("Study Image")]
     [SerializeField] private Image studyImage;
     [SerializeField] private Sprite studyIconActive;
@@ -41,7 +45,7 @@ public class BlueprintStudyItemUI : MonoBehaviour
         SetBPImage();
         SetProductionTimeTxt();
         SetStudyPrice();
-
+        SetClaimRewardColor();
         RefreshUI();
     }
 
@@ -73,6 +77,14 @@ public class BlueprintStudyItemUI : MonoBehaviour
             : $"{minutes:00}:{seconds:00}";
     }
 
+    private void SetClaimRewardColor()
+    {
+        claimRewardBtn.image.color = colorDatabase.GetColor(
+            ColorCategory.ClaimRewardColor
+        );
+    }
+
+
     public void OnStudyButtonClicked()
     {
         if (item == null)
@@ -88,14 +100,15 @@ public class BlueprintStudyItemUI : MonoBehaviour
         if (item == null)
             return;
 
-        BuildingData university = EntityRegistry.Instance.GetBuilding(BusinessType.University);
+        BuildingData university =
+            EntityRegistry.Instance.GetBuilding(BusinessType.University);
 
         SetOwnedNumberTxt();
         ColorBPImage(university);
 
         SetStudyBPButtonAndImage(university);
-
         SetColoredOutline();
+        SetClaimReward();
 
         ColorStudyPrice(university);
         SetAddCurrencyBtn(university);
@@ -128,26 +141,56 @@ public class BlueprintStudyItemUI : MonoBehaviour
         if (!isCurrentStudy)
             return;
 
-        coloredOutline.color = colorDatabase.GetColor(
-            RaritySystem.GetColorCategory(item.CurrentRarity)
-        );
+        ColorCategory category =
+            UniversitySystem.Instance.IsRewardReady
+                ? ColorCategory.ImprovementColor
+                : RaritySystem.GetColorCategory(item.CurrentRarity);
+
+        coloredOutline.color = colorDatabase.GetColor(category);
+    }
+
+    private void SetClaimReward()
+    {
+        bool canClaim =
+            UniversitySystem.Instance.CurrentBlueprint == item &&
+            UniversitySystem.Instance.IsRewardReady;
+
+        claimRewardBtn.gameObject.SetActive(canClaim);
+    }
+
+    public void OnClaimRewardClicked()
+    {
+        if (item == null)
+            return;
+
+        if (UniversitySystem.Instance.CurrentBlueprint != item)
+            return;
+
+        UniversitySystem.Instance.ClaimReward();
     }
 
     private void SetBPImage()
     {
-        BPImage.sprite =
-            currencyIconDatabase.GetIcon(item.CurrencyCategory);
+        Sprite sprite = currencyIconDatabase.GetIcon(
+            item.CurrencyCategory
+        );
+
+        BPImage.sprite = sprite;
+        claimBtnBPImage.sprite = sprite;
     }
 
     private void ColorBPImage(BuildingData university)
     {
         bool hasRequiredRarity = IsCorrectRarity(university);
 
-        BPImage.color = colorDatabase.GetColor(
+        Color color = colorDatabase.GetColor(
             hasRequiredRarity
                 ? RaritySystem.GetColorCategory(item.CurrentRarity)
                 : ColorCategory.InactiveUpgradeColor
         );
+
+        BPImage.color = color;
+        claimBtnBPImage.color = color;
     }
 
     private void SetOwnedNumberTxt()

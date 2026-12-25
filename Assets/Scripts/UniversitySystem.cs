@@ -14,6 +14,11 @@ public class UniversitySystem : MonoBehaviour
     private readonly Dictionary<BuildShopCategory, List<BlueprintItem>>
         blueprintItems = new(capacity: 2);
 
+    public bool IsRewardReady =>
+    activeProduction != null &&
+    activeProduction.HasActiveStudy &&
+    activeProduction.IsRewardReady;
+
     public double StudySecondsLeft =>
     activeProduction != null
         ? activeProduction.StudySecondsLeft
@@ -53,6 +58,14 @@ public class UniversitySystem : MonoBehaviour
         {
             blueprintItems[item.BuildShopCategory].Add(item);
         }
+    }
+
+    public void ClaimReward()
+    {
+        if (!IsRewardReady)
+            return;
+
+        activeProduction.CollectReward();
     }
 
     public IReadOnlyList<BlueprintItem> GetBlueprintItems(

@@ -14,6 +14,8 @@ public class BuildingProductionController : MonoBehaviour
 
     public double StudySecondsLeft => timer.secondsLeft;
 
+    public bool IsRewardReady => rewardObject.activeSelf;
+
     [SerializeField] private ColorDatabase colorDatabase;
 
     private bool IsUniversity => buildingData.BusinessType == BusinessType.University;
@@ -218,8 +220,10 @@ public class BuildingProductionController : MonoBehaviour
 
         if (IsUniversity)
         {
-            // TODO: Blueprint research completed.
-            // Пізніше додамо логіку отримання Blueprint.
+            EventManager.Instance.QueueEvent(
+                new BlueprintStudyStateChangedEvent()
+            );
+
             return;
         }
 
