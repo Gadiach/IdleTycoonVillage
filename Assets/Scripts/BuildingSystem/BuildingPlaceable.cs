@@ -28,7 +28,6 @@ public class BuildingPlaceable : MonoBehaviour, IPlaceable
     [Header("Experience VFX Bump")]
     [SerializeField] private Transform buildingExperienceBump;
     [SerializeField] private Transform workerExperienceBump;
-
     public Transform BuildingExperienceTarget => buildingExperienceTarget;
     public Transform WorkerExperienceTarget => workerExperienceTarget;
 
@@ -184,6 +183,8 @@ public class BuildingPlaceable : MonoBehaviour, IPlaceable
                 }
 
                 EventManager.Instance.QueueEvent(new BuildingPlacedEvent(buildingData));
+
+                BuildingPlacementVFX.Instance?.Play(spriteRenderer.transform);
             }
             else
             {

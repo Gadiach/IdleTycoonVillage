@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: OilRig
   m_EditorClassIdentifier: 
   Name: Big house
-  PurchasePrice: 0
-  Currency: 0
-  Type: 0
+  PurchasePrice: 200
+  CurrencyType: 0
+  CurrencyCategory: 0
+  BuildShopCategory: 0
   Icon: {fileID: 21300000, guid: 7dd29a7fee08ba34483af45616800d24, type: 3}
-  Prefab: {fileID: 9193094272671895835, guid: 09f49a1151b191d47a1738c96fcad0e8, type: 3}
-  BusinessType: 1
+  Prefab: {fileID: 9193094272671895835, guid: 3f57c9072c240504b90e84927635f8f7, type: 3}
+  BusinessType: 2

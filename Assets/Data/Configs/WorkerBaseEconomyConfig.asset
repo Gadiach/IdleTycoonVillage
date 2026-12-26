@@ -15,11 +15,11 @@ MonoBehaviour:
   workers:
   - BusinessType: 0
     LevelUpgradeCurrency: 0
-    BaseProductionDuration: 1.2
+    BaseProductionDuration: 5
     BaseUpgradePrice: 1.2
-    ProductionTimeReductionPerLevel: 1.2
-  - BusinessType: 3
+    ProductionTimeReductionPerLevel: 0.01
+  - BusinessType: 2
     LevelUpgradeCurrency: 0
-    BaseProductionDuration: 2
-    BaseUpgradePrice: 2
-    ProductionTimeReductionPerLevel: 2
+    BaseProductionDuration: 8
+    BaseUpgradePrice: 1.3
+    ProductionTimeReductionPerLevel: 0.015

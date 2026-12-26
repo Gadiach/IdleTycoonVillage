@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Farmhand
   m_EditorClassIdentifier: 
   Name: Farmhand
-  PurchasePrice: 0
+  PurchasePrice: 10
   CurrencyType: 0
   CurrencyCategory: 0
   BuildShopCategory: 1

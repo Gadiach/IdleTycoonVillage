@@ -15,7 +15,7 @@ MonoBehaviour:
   blueprintName: Modern blueprint
   currentRarity: 3
   studyCost: 90
-  studyTime: 0
+  studyTime: 190
   currencyType: 10
   currencyCategory: 2
   buildShopCategory: 1

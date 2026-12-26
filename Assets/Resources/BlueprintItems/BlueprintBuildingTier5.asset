@@ -15,7 +15,7 @@ MonoBehaviour:
   blueprintName: Futuristic blueprint
   currentRarity: 4
   studyCost: 100
-  studyTime: 0
+  studyTime: 500
   currencyType: 6
   currencyCategory: 1
   buildShopCategory: 0

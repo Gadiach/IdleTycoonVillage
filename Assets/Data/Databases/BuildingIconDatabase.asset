@@ -28,3 +28,6 @@ MonoBehaviour:
   - BusinessType: 3
     Rarity: 4
     Icon: {fileID: 21300000, guid: 9c4deb7878b22dc4ebf570a7bc1fa772, type: 3}
+  - BusinessType: 2
+    Rarity: 0
+    Icon: {fileID: 21300000, guid: dac79dd16f8fe3040bc1bb4ce493ff8d, type: 3}

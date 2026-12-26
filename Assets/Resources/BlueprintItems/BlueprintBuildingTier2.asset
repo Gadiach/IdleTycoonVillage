@@ -15,7 +15,7 @@ MonoBehaviour:
   blueprintName: Developed blueprint
   currentRarity: 1
   studyCost: 50
-  studyTime: 0
+  studyTime: 60
   currencyType: 3
   currencyCategory: 1
   buildShopCategory: 0

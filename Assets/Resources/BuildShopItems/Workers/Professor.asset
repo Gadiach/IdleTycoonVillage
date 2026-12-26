@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Professor
   m_EditorClassIdentifier: 
   Name: Professor
-  PurchasePrice: 0
+  PurchasePrice: 300
   CurrencyType: 0
   CurrencyCategory: 0
   BuildShopCategory: 1

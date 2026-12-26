@@ -15,7 +15,7 @@ MonoBehaviour:
   blueprintName: Industrial blueprint
   currentRarity: 2
   studyCost: 70
-  studyTime: 0
+  studyTime: 120
   currencyType: 4
   currencyCategory: 1
   buildShopCategory: 0
